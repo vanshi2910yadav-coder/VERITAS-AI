@@ -1,0 +1,192 @@
+"""Input validation, normalization, cryptographic hashing, and intake logging."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse, urlunparse
+
+from fastapi import HTTPException, UploadFile, status
+
+from app.config import Settings
+from app.database.repository import insert_intake_record
+from app.schemas import (
+    FileIntakeResponse,
+    FileMetadata,
+    ParsedURLMetadata,
+    URLIntakeResponse,
+)
+
+ALLOWED_FILE_EXTENSIONS = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".webp",
+    ".gif",
+    ".mp4",
+    ".mov",
+    ".webm",
+    ".mp3",
+    ".wav",
+    ".pdf",
+    ".txt",
+    ".json",
+    ".eml",
+}
+
+ALLOWED_CONTENT_TYPE_PREFIXES = (
+    "image/",
+    "video/",
+    "audio/",
+    "text/plain",
+    "application/pdf",
+    "application/json",
+    "message/rfc822",
+)
+
+
+def process_url_intake(url: str, settings: Settings) -> URLIntakeResponse:
+    """Parse, normalize, fingerprint, and persist a validated URL intake request."""
+    parsed = urlparse(url)
+    scheme = parsed.scheme.lower()
+    hostname = (parsed.hostname or "").lower()
+    canonical_netloc = hostname if parsed.port is None else f"{hostname}:{parsed.port}"
+    canonical_path = parsed.path or "/"
+    canonical_url = urlunparse(
+        (scheme, canonical_netloc, canonical_path, "", parsed.query, "")
+    )
+    query_param_count = len(parse_qs(parsed.query, keep_blank_values=True))
+    url_sha256 = hashlib.sha256(canonical_url.encode("utf-8")).hexdigest()
+
+    record_id = str(uuid.uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+    metadata = ParsedURLMetadata(
+        canonical_url=canonical_url,
+        scheme=scheme,
+        hostname=hostname,
+        port=parsed.port,
+        path=canonical_path,
+        query_param_count=query_param_count,
+        url_sha256=url_sha256,
+    )
+
+    insert_intake_record(
+        settings.database_path,
+        record_id=record_id,
+        intake_type="url",
+        target_label=hostname,
+        fingerprint_sha256=url_sha256,
+        metadata_json=json.dumps(metadata.model_dump()),
+        status="validated_stage1_intake",
+        created_at=created_at,
+    )
+
+    return URLIntakeResponse(
+        id=record_id,
+        message=(
+            "URL validated, normalized, and logged in SQLite. "
+            "Threat scoring models will run on this intake in Stage 2."
+        ),
+        parsed=metadata,
+        created_at=created_at,
+    )
+
+
+async def process_file_intake(
+    upload: UploadFile,
+    settings: Settings,
+) -> FileIntakeResponse:
+    """Validate uploaded file constraints, compute SHA-256, and persist intake record."""
+    raw_name = (upload.filename or "").strip()
+    if not raw_name:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file must include a filename.",
+        )
+
+    safe_name = Path(raw_name).name
+    extension = Path(safe_name).suffix.lower()
+    if extension not in ALLOWED_FILE_EXTENSIONS:
+        allowed = ", ".join(sorted(ALLOWED_FILE_EXTENSIONS))
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=f"Unsupported file extension '{extension or 'none'}'. Allowed: {allowed}.",
+        )
+
+    content_type = (upload.content_type or "application/octet-stream").lower()
+    if (
+        content_type != "application/octet-stream"
+        and not content_type.startswith(ALLOWED_CONTENT_TYPE_PREFIXES)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+            detail=f"Unsupported content type '{content_type}'.",
+        )
+
+    hasher = hashlib.sha256()
+    total_bytes = 0
+    header_bytes = b""
+    chunk_size = 64 * 1024
+
+    try:
+        while True:
+            chunk = await upload.read(chunk_size)
+            if not chunk:
+                break
+            total_bytes += len(chunk)
+            if total_bytes > settings.max_upload_bytes:
+                max_mb = settings.max_upload_bytes // (1024 * 1024)
+                raise HTTPException(
+                    status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                    detail=f"File exceeds the {max_mb} MB Stage 1 upload limit.",
+                )
+            if len(header_bytes) < 16:
+                needed = 16 - len(header_bytes)
+                header_bytes += chunk[:needed]
+            hasher.update(chunk)
+    finally:
+        await upload.close()
+
+    if total_bytes == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Uploaded file is empty (0 bytes).",
+        )
+
+    sha256_hex = hasher.hexdigest()
+    header_hex = header_bytes[:8].hex(" ")
+
+    record_id = str(uuid.uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+    metadata = FileMetadata(
+        filename=safe_name,
+        content_type=content_type,
+        extension=extension,
+        byte_size=total_bytes,
+        sha256=sha256_hex,
+        header_hex=header_hex,
+    )
+
+    insert_intake_record(
+        settings.database_path,
+        record_id=record_id,
+        intake_type="file",
+        target_label=safe_name,
+        fingerprint_sha256=sha256_hex,
+        metadata_json=json.dumps(metadata.model_dump()),
+        status="validated_stage1_intake",
+        created_at=created_at,
+    )
+
+    return FileIntakeResponse(
+        id=record_id,
+        message=(
+            "File validated, SHA-256 hashed, and logged in SQLite. "
+            "Authenticity and deepfake ML models will run on this intake in Stage 2."
+        ),
+        metadata=metadata,
+        created_at=created_at,
+    )

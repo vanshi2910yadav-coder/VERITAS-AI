@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+.venv/
+venv/
+backend/.venv/
+backend/venv/
+
+# Build outputs
+dist/
+frontend/dist/
+build/
+*.egg-info/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+frontend/.env
+frontend/.env.local
+backend/.env
+
+# Local SQLite database & runtime artifacts
+backend/data/*
+!backend/data/datasets/
+!backend/data/datasets/hannousse_phishing.csv
+*.db
+*.db-shm
+*.db-wal
+
+# Trained ML artifacts
+!backend/app/ml/artifacts/
+!backend/app/ml/artifacts/*.joblib
+!backend/app/ml/artifacts/*.json
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,157 @@
+"""Pydantic request and response schemas with strict validation."""
+
+from __future__ import annotations
+
+from typing import Literal
+from urllib.parse import urlparse
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class DatabaseHealth(BaseModel):
+    engine: Literal["sqlite"] = "sqlite"
+    connected: bool
+    latency_ms: float | None = None
+    intake_records: int | None = None
+    error: str | None = None
+
+
+class URLModelStatus(BaseModel):
+    model_version: str | None = None
+    test_accuracy: float | None = None
+    test_f1_score: float | None = None
+    test_roc_auc: float | None = None
+
+
+class MLModuleStatus(BaseModel):
+    stage: str
+    pipeline_ready: bool
+    libraries: dict[str, bool]
+    url_model: URLModelStatus | None = None
+    note: str
+
+
+class HealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    service: str
+    version: str
+    environment: str
+    stage: str
+    timestamp: str
+    uptime_seconds: float
+    database: DatabaseHealth
+    modules: dict[str, bool]
+    ml: MLModuleStatus
+
+
+class URLIntakeRequest(BaseModel):
+    url: str = Field(..., min_length=4, max_length=2048)
+
+    @field_validator("url")
+    @classmethod
+    def validate_http_url(cls, value: str) -> str:
+        trimmed = value.strip()
+        if not trimmed:
+            raise ValueError("URL cannot be empty.")
+        if any(ch.isspace() for ch in trimmed):
+            raise ValueError("URL must not contain whitespace.")
+
+        parsed = urlparse(trimmed)
+        if parsed.scheme.lower() not in {"http", "https"}:
+            raise ValueError("URL must start with http:// or https://.")
+        if not parsed.netloc or not parsed.hostname:
+            raise ValueError("URL must contain a valid hostname.")
+        if "." not in parsed.hostname and parsed.hostname != "localhost":
+            raise ValueError("Hostname must include a valid domain suffix.")
+        return trimmed
+
+
+class ParsedURLMetadata(BaseModel):
+    canonical_url: str
+    scheme: str
+    hostname: str
+    port: int | None
+    path: str
+    query_param_count: int
+    url_sha256: str
+
+
+class URLIntakeResponse(BaseModel):
+    id: str
+    intake_type: Literal["url"] = "url"
+    status: Literal["validated_stage1_intake"] = "validated_stage1_intake"
+    ml_analysis_available: bool = False
+    message: str
+    parsed: ParsedURLMetadata
+    created_at: str
+
+
+class URLRiskSignalSchema(BaseModel):
+    code: str
+    label: str
+    detail: str
+    severity: Literal["low", "medium", "high"]
+
+
+class ModelTestMetrics(BaseModel):
+    accuracy: float | None = None
+    precision: float | None = None
+    recall: float | None = None
+    f1_score: float | None = None
+    roc_auc: float | None = None
+    samples: int | None = None
+
+
+class URLScanResponse(BaseModel):
+    scan_id: str
+    intake_id: str
+    parsed: ParsedURLMetadata
+    predicted_label: Literal["phishing", "legitimate"]
+    verdict: Literal["high_phishing_risk", "suspicious", "low_predicted_risk"]
+    phishing_probability: float
+    legitimate_probability: float
+    model_confidence: float
+    risk_score: float
+    model_version: str
+    model_test_metrics: ModelTestMetrics
+    signals: list[URLRiskSignalSchema]
+    safety_disclaimer: str
+    created_at: str
+
+
+class RecentURLScanItem(BaseModel):
+    scan_id: str
+    intake_id: str
+    canonical_url: str
+    hostname: str
+    predicted_label: Literal["phishing", "legitimate"]
+    verdict: Literal["high_phishing_risk", "suspicious", "low_predicted_risk"]
+    phishing_probability: float
+    model_confidence: float
+    risk_score: float
+    model_version: str
+    created_at: str
+
+
+class FileMetadata(BaseModel):
+    filename: str
+    content_type: str
+    extension: str
+    byte_size: int
+    sha256: str
+    header_hex: str
+
+
+class FileIntakeResponse(BaseModel):
+    id: str
+    intake_type: Literal["file"] = "file"
+    status: Literal["validated_stage1_intake"] = "validated_stage1_intake"
+    ml_analysis_available: bool = False
+    message: str
+    metadata: FileMetadata
+    created_at: str
+
+
+class ErrorResponse(BaseModel):
+    detail: str
+    code: str

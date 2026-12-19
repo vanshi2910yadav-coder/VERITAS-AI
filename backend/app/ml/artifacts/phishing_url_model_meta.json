@@ -1,0 +1,66 @@
+{
+  "model_version": "url-phishing-logreg-v1.0.0",
+  "algorithm": "LogisticRegression (L2) + StandardScaler(26 lexical features) + TfidfVectorizer(char_wb 3-5)",
+  "selected_hyperparameters": {
+    "alpha": 0.25
+  },
+  "trained_at": "2026-12-18T17:26:49.433905+00:00",
+  "dataset": {
+    "name": "Web Page Phishing Detection Dataset",
+    "authors": "Abdelhakim Hannousse, Salima Yahiouche",
+    "year": 2021,
+    "doi": "10.17632/c2gw7fy2j4",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://data.mendeley.com/datasets/c2gw7fy2j4/3",
+    "csv_mirror_url": "https://raw.githubusercontent.com/Khiladi-786/Phishing_Deployment/main/dataset_phishing.csv"
+  },
+  "leakage_prevention": [
+    "Discarded all 87 precomputed webpage-content and external-query columns; extracted features strictly from raw URL strings.",
+    "Removed exact duplicate URLs prior to splitting.",
+    "Used StratifiedGroupKFold grouped by hostname so no domain appears across train, validation, and test splits.",
+    "Fit TF-IDF vocabulary and StandardScaler strictly inside the Scikit-learn Pipeline on training data only.",
+    "Tuned regularization alpha strictly on the validation split before evaluating once on the held-out test split."
+  ],
+  "splits": {
+    "train_samples": 8163,
+    "validation_samples": 1633,
+    "test_samples": 1633,
+    "unique_urls": 11429,
+    "unique_hostnames": 8241
+  },
+  "validation_metrics": {
+    "samples": 1633,
+    "positive_phishing": 816,
+    "negative_legitimate": 817,
+    "threshold": 0.5,
+    "accuracy": 0.9271,
+    "precision": 0.9329,
+    "recall": 0.9203,
+    "f1_score": 0.9266,
+    "roc_auc": 0.9793,
+    "confusion_matrix": {
+      "true_negative": 763,
+      "false_positive": 54,
+      "false_negative": 65,
+      "true_positive": 751
+    }
+  },
+  "test_metrics": {
+    "samples": 1633,
+    "positive_phishing": 817,
+    "negative_legitimate": 816,
+    "threshold": 0.5,
+    "accuracy": 0.9222,
+    "precision": 0.9323,
+    "recall": 0.9106,
+    "f1_score": 0.9214,
+    "roc_auc": 0.9785,
+    "confusion_matrix": {
+      "true_negative": 762,
+      "false_positive": 54,
+      "false_negative": 73,
+      "true_positive": 744
+    }
+  }
+}
