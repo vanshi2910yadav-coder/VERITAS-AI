@@ -178,9 +178,10 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
             URL & Media Verification Workspace
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-            The URL scanner runs our trained Scikit-learn phishing detection model
-            with SQLite logging. File uploads continue to perform Stage 1
-            cryptographic SHA-256 intake until Stage 2 media forensics is added.
+           The URL scanner runs our trained Scikit-learn phishing detection model
+with SQLite logging. File uploads perform SHA-256 fingerprinting,
+file signature verification, and SQLite intake logging. Signature
+verification identifies file formats but does not establish file safety.
           </p>
         </div>
 
@@ -556,14 +557,14 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               {fileResult && (
                 <div className="mt-5 rounded-xl border border-emerald-400/30 bg-slate-950/70 p-4">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>File Metadata Verified</span>
-                    </div>
-                    <span className="font-[var(--font-mono)] text-[11px] text-amber-300">
-                      ML Pending Stage 2
-                    </span>
-                  </div>
+  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+    <CheckCircle2 className="h-4 w-4" />
+    <span>File Intake Recorded</span>
+  </div>
+  <span className="font-[var(--font-mono)] text-[11px] text-cyan-300">
+    Signature: {fileResult.signature_analysis.analysis_status}
+  </span>
+</div>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
                     {fileResult.message}
@@ -590,6 +591,40 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       </dd>
                     </div>
                   </dl>
+                  <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/80 p-3">
+  <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+    File Signature Analysis
+  </p>
+
+  <dl className="mt-2 grid grid-cols-2 gap-2 font-[var(--font-mono)] text-[11px]">
+    <div>
+      <dt className="text-slate-400">Detected Type</dt>
+      <dd className="mt-1 text-cyan-200">
+        {fileResult.signature_analysis.detected_type.toUpperCase()}
+      </dd>
+    </div>
+
+    <div>
+      <dt className="text-slate-400">Signature Valid</dt>
+      <dd className={
+        fileResult.signature_analysis.signature_valid
+          ? "mt-1 text-emerald-300"
+          : "mt-1 text-amber-300"
+      }>
+        {fileResult.signature_analysis.signature_valid ? "Yes" : "No"}
+      </dd>
+    </div>
+  </dl>
+
+  <p className="mt-2 text-xs leading-relaxed text-slate-300">
+    {fileResult.signature_analysis.explanation}
+  </p>
+
+  <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+    Signature checks identify file formats from their header bytes. They do not
+    establish that a file is safe or free of malware.
+  </p>
+</div>
                 </div>
               )}
             </div>

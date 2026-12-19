@@ -96,6 +96,14 @@ export interface FileMetadata {
   header_hex: string;
 }
 
+export interface FileSignatureAnalysis {
+  detected_type: string;
+  signature_valid: boolean;
+  extension_matches: boolean | null;
+  analysis_status: "verified" | "mismatch" | "unverified";
+  explanation: string;
+}
+
 export interface FileIntakeResponse {
   id: string;
   intake_type: "file";
@@ -103,5 +111,6 @@ export interface FileIntakeResponse {
   ml_analysis_available: boolean;
   message: string;
   metadata: FileMetadata;
+  signature_analysis: FileSignatureAnalysis;
   created_at: string;
 }

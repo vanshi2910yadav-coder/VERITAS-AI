@@ -141,6 +141,13 @@ class FileMetadata(BaseModel):
     sha256: str
     header_hex: str
 
+class FileSignatureAnalysis(BaseModel):
+    detected_type: str
+    signature_valid: bool
+    extension_matches: bool | None = None
+    analysis_status: Literal["verified", "mismatch", "unverified"]
+    explanation: str
+
 
 class FileIntakeResponse(BaseModel):
     id: str
@@ -149,6 +156,7 @@ class FileIntakeResponse(BaseModel):
     ml_analysis_available: bool = False
     message: str
     metadata: FileMetadata
+    signature_analysis: FileSignatureAnalysis
     created_at: str
 
 

@@ -214,6 +214,19 @@ class TestVeritasApiEndpoints(unittest.TestCase):
             self.assertFalse(body["ml_analysis_available"])
             self.assertEqual(body["metadata"]["byte_size"], 21)
 
+            self.assertIn("signature_analysis", body)
+            self.assertEqual(
+                body["signature_analysis"]["detected_type"], "unknown"
+            )
+            self.assertFalse(
+                body["signature_analysis"]["signature_valid"]
+            )
+            self.assertIsNone(
+                body["signature_analysis"]["extension_matches"]
+            )
+            self.assertEqual(
+                body["signature_analysis"]["analysis_status"], "unverified"
+            )
 
 if __name__ == "__main__":
     unittest.main()

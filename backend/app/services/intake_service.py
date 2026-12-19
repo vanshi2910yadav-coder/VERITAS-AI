@@ -12,10 +12,12 @@ from urllib.parse import parse_qs, urlparse, urlunparse
 from fastapi import HTTPException, UploadFile, status
 
 from app.config import Settings
+from app.ml.file_analyzer import analyze_file_signature
 from app.database.repository import insert_intake_record
 from app.schemas import (
     FileIntakeResponse,
     FileMetadata,
+    FileSignatureAnalysis,
     ParsedURLMetadata,
     URLIntakeResponse,
 )
@@ -156,8 +158,21 @@ async def process_file_intake(
             detail="Uploaded file is empty (0 bytes).",
         )
 
+   
     sha256_hex = hasher.hexdigest()
     header_hex = header_bytes[:8].hex(" ")
+
+    signature_result = analyze_file_signature(safe_name, header_bytes)
+
+    signature_analysis = FileSignatureAnalysis(
+        detected_type=signature_result.detected_type,
+        signature_valid=signature_result.signature_valid,
+        extension_matches=signature_result.extension_matches,
+        analysis_status=signature_result.analysis_status,
+        explanation=signature_result.explanation,
+    )
+
+
 
     record_id = str(uuid.uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
@@ -183,10 +198,12 @@ async def process_file_intake(
 
     return FileIntakeResponse(
         id=record_id,
-        message=(
-            "File validated, SHA-256 hashed, and logged in SQLite. "
-            "Authenticity and deepfake ML models will run on this intake in Stage 2."
+               message=(
+            "File validated, SHA-256 hashed, signature-checked, "
+            "and logged in SQLite. Signature verification identifies "
+            "the file format but does not determine whether the file is safe."
         ),
         metadata=metadata,
+        signature_analysis=signature_analysis,
         created_at=created_at,
     )
