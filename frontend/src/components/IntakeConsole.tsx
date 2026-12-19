@@ -1,3 +1,4 @@
+
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -19,6 +20,7 @@ interface IntakeConsoleProps {
 }
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
 const ALLOWED_EXTENSIONS = [
   ".png",
   ".jpg",
@@ -38,20 +40,29 @@ const ALLOWED_EXTENSIONS = [
 
 function validateClientUrl(raw: string): string | null {
   const trimmed = raw.trim();
+
   if (!trimmed) {
     return "Enter a URL starting with http:// or https://.";
   }
+
   if (/\s/.test(trimmed)) {
     return "URL cannot contain spaces or whitespace.";
   }
+
   try {
     const parsed = new URL(trimmed);
+
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return "Only http:// and https:// URLs are supported.";
     }
-    if (!parsed.hostname || (!parsed.hostname.includes(".") && parsed.hostname !== "localhost")) {
+
+    if (
+      !parsed.hostname ||
+      (!parsed.hostname.includes(".") && parsed.hostname !== "localhost")
+    ) {
       return "Enter a valid domain name (for example, https://example.com).";
     }
+
     return null;
   } catch {
     return "Invalid URL format. Include http:// or https://.";
@@ -62,14 +73,18 @@ function validateClientFile(file: File): string | null {
   if (file.size === 0) {
     return "The selected file is empty (0 bytes).";
   }
+
   if (file.size > MAX_FILE_BYTES) {
     return "File exceeds the 25 MB upload limit.";
   }
+
   const dotIdx = file.name.lastIndexOf(".");
   const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : "";
+
   if (!ALLOWED_EXTENSIONS.includes(ext)) {
     return `Unsupported file type '${ext || "unknown"}'. Supported: ${ALLOWED_EXTENSIONS.join(", ")}.`;
   }
+
   return null;
 }
 
@@ -77,6 +92,30 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function getThreatColor(level: string): string {
+  if (level === "high") return "text-rose-300";
+  if (level === "medium") return "text-amber-300";
+  return "text-emerald-300";
+}
+
+function getThreatBorder(level: string): string {
+  if (level === "high") return "border-rose-500/40";
+  if (level === "medium") return "border-amber-400/40";
+  return "border-emerald-400/30";
+}
+
+function getThreatBarColor(level: string): string {
+  if (level === "high") return "bg-rose-500";
+  if (level === "medium") return "bg-amber-400";
+  return "bg-emerald-400";
+}
+
+function getIndicatorSeverityColor(severity: string): string {
+  if (severity === "high") return "bg-rose-500/20 text-rose-300";
+  if (severity === "medium") return "bg-amber-500/20 text-amber-300";
+  return "bg-slate-700/70 text-slate-300";
 }
 
 export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
@@ -98,12 +137,14 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
     setUrlResult(null);
 
     const validationError = validateClientUrl(urlInput);
+
     if (validationError) {
       setUrlError(validationError);
       return;
     }
 
     setUrlLoading(true);
+
     try {
       const response = await scanUrlWithMl(urlInput.trim());
       setUrlResult(response);
@@ -122,16 +163,20 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
   function handleSelectFile(file: File | null) {
     setFileError(null);
     setFileResult(null);
+
     if (!file) {
       setSelectedFile(null);
       return;
     }
+
     const validationError = validateClientFile(file);
+
     if (validationError) {
       setSelectedFile(null);
       setFileError(validationError);
       return;
     }
+
     setSelectedFile(file);
   }
 
@@ -146,12 +191,14 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
     }
 
     const validationError = validateClientFile(selectedFile);
+
     if (validationError) {
       setFileError(validationError);
       return;
     }
 
     setFileLoading(true);
+
     try {
       const response = await submitFileIntake(selectedFile);
       setFileResult(response);
@@ -174,14 +221,17 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
           <span className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-cyan-300">
             Live Verification Console
           </span>
+
           <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
             URL & Media Verification Workspace
           </h2>
+
           <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-           The URL scanner runs our trained Scikit-learn phishing detection model
-with SQLite logging. File uploads perform SHA-256 fingerprinting,
-file signature verification, and SQLite intake logging. Signature
-verification identifies file formats but does not establish file safety.
+            The URL scanner runs our trained Scikit-learn phishing detection
+            model with SQLite logging. File uploads perform SHA-256
+            fingerprinting, file signature verification, static threat
+            characteristic analysis, and SQLite intake logging. File analysis
+            uses heuristic indicators and does not confirm malware.
           </p>
         </div>
 
@@ -200,6 +250,7 @@ verification identifies file formats but does not establish file safety.
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/10">
                     <Globe className="h-5 w-5 text-cyan-300" />
                   </div>
+
                   <div>
                     <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
                       ML Phishing URL Scanner
@@ -209,6 +260,7 @@ verification identifies file formats but does not establish file safety.
                     </p>
                   </div>
                 </div>
+
                 <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 font-[var(--font-mono)] text-[11px] text-cyan-200">
                   Scikit-learn ML
                 </span>
@@ -222,6 +274,7 @@ verification identifies file formats but does not establish file safety.
                   >
                     Target URL
                   </label>
+
                   <div className="mt-2 flex flex-col gap-2.5 sm:flex-row">
                     <input
                       id="veritas-url-input"
@@ -235,6 +288,7 @@ verification identifies file formats but does not establish file safety.
                       aria-invalid={Boolean(urlError)}
                       className="w-full rounded-xl border border-slate-700/90 bg-slate-950/80 px-4 py-3 font-[var(--font-mono)] text-sm text-white placeholder-slate-500 transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
                     />
+
                     <button
                       type="submit"
                       disabled={urlLoading}
@@ -253,7 +307,10 @@ verification identifies file formats but does not establish file safety.
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span>Strict RFC validation + real Scikit-learn probability scoring</span>
+                  <span>
+                    Strict RFC validation + real Scikit-learn probability scoring
+                  </span>
+
                   {(urlInput || urlResult || urlError) && (
                     <button
                       type="button"
@@ -300,6 +357,7 @@ verification identifies file formats but does not establish file safety.
                       ) : (
                         <CheckCircle2 className="h-4 w-4 text-cyan-300" />
                       )}
+
                       <span
                         className={
                           urlResult.verdict === "high_phishing_risk"
@@ -316,12 +374,12 @@ verification identifies file formats but does not establish file safety.
                             : "Low Predicted Phishing Pattern"}
                       </span>
                     </div>
+
                     <span className="font-[var(--font-mono)] text-[11px] text-slate-300">
                       Risk Score: {urlResult.risk_score}/100
                     </span>
                   </div>
 
-                  {/* Risk bar */}
                   <div className="mt-3">
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                       <div
@@ -332,12 +390,13 @@ verification identifies file formats but does not establish file safety.
                               ? "bg-amber-400"
                               : "bg-cyan-400"
                         }`}
-                        style={{ width: `${Math.min(100, Math.max(4, urlResult.risk_score))}%` }}
+                        style={{
+                          width: `${Math.min(100, Math.max(4, urlResult.risk_score))}%`,
+                        }}
                       />
                     </div>
                   </div>
 
-                  {/* Confidence vs Benchmark Accuracy distinction */}
                   <dl className="mt-3 grid grid-cols-1 gap-2 font-[var(--font-mono)] text-[11px] sm:grid-cols-2">
                     <div className="rounded-lg bg-slate-900/80 p-2.5">
                       <dt className="text-slate-400">
@@ -350,6 +409,7 @@ verification identifies file formats but does not establish file safety.
                         </span>
                       </dd>
                     </div>
+
                     <div className="rounded-lg bg-slate-900/80 p-2.5">
                       <dt className="text-slate-400">
                         Test Benchmark Accuracy
@@ -367,12 +427,14 @@ verification identifies file formats but does not establish file safety.
                         </span>
                       </dd>
                     </div>
+
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Phishing Probability</dt>
                       <dd className="mt-0.5 text-slate-100">
                         {(urlResult.phishing_probability * 100).toFixed(1)}%
                       </dd>
                     </div>
+
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Hostname</dt>
                       <dd className="mt-0.5 truncate text-cyan-200">
@@ -386,6 +448,7 @@ verification identifies file formats but does not establish file safety.
                       <p className="font-[var(--font-mono)] text-[11px] uppercase tracking-wider text-slate-400">
                         Observed URL Signals
                       </p>
+
                       <ul className="space-y-1.5">
                         {urlResult.signals.map((signal) => (
                           <li
@@ -396,6 +459,7 @@ verification identifies file formats but does not establish file safety.
                               <span className="font-medium text-slate-100">
                                 {signal.label}
                               </span>
+
                               <span
                                 className={`rounded px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase ${
                                   signal.severity === "high"
@@ -408,6 +472,7 @@ verification identifies file formats but does not establish file safety.
                                 {signal.severity}
                               </span>
                             </div>
+
                             <p className="mt-1 text-[11px] text-slate-400">
                               {signal.detail}
                             </p>
@@ -427,7 +492,8 @@ verification identifies file formats but does not establish file safety.
                   </div>
 
                   <p className="mt-2.5 truncate font-[var(--font-mono)] text-[10px] text-slate-400">
-                    {urlResult.model_version} · SHA-256 {urlResult.parsed.url_sha256}
+                    {urlResult.model_version} · SHA-256{" "}
+                    {urlResult.parsed.url_sha256}
                   </p>
                 </div>
               )}
@@ -448,6 +514,7 @@ verification identifies file formats but does not establish file safety.
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/30 bg-purple-500/10">
                     <UploadCloud className="h-5 w-5 text-purple-300" />
                   </div>
+
                   <div>
                     <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
                       File Upload Interface
@@ -457,6 +524,7 @@ verification identifies file formats but does not establish file safety.
                     </p>
                   </div>
                 </div>
+
                 <span className="rounded-full border border-slate-700 bg-slate-900/70 px-2.5 py-1 font-[var(--font-mono)] text-[11px] text-slate-300">
                   Max 25 MB
                 </span>
@@ -485,16 +553,21 @@ verification identifies file formats but does not establish file safety.
                     ref={fileInputRef}
                     type="file"
                     accept={ALLOWED_EXTENSIONS.join(",")}
-                    onChange={(e) => handleSelectFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) =>
+                      handleSelectFile(e.target.files?.[0] ?? null)
+                    }
                     className="sr-only"
                     id="veritas-file-input"
                   />
+
                   <FileCheck2 className="mx-auto h-7 w-7 text-purple-300" />
+
                   <p className="mt-2 text-sm font-medium text-slate-200">
                     {selectedFile
                       ? `${selectedFile.name} (${formatBytes(selectedFile.size)})`
                       : "Drag & drop an image, video, audio, or document"}
                   </p>
+
                   <p className="mt-1 text-xs text-slate-400">
                     PNG, JPG, WEBP, MP4, WAV, PDF, JSON, EML · Real SHA-256 hashing
                   </p>
@@ -516,10 +589,10 @@ verification identifies file formats but does not establish file safety.
                       {fileLoading ? (
                         <>
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          <span>Hashing & Logging...</span>
+                          <span>Analyzing & Logging...</span>
                         </>
                       ) : (
-                        <span>Upload & Verify Intake</span>
+                        <span>Upload & Analyze File</span>
                       )}
                     </button>
 
@@ -530,6 +603,7 @@ verification identifies file formats but does not establish file safety.
                           setSelectedFile(null);
                           setFileError(null);
                           setFileResult(null);
+
                           if (fileInputRef.current) {
                             fileInputRef.current.value = "";
                           }
@@ -556,20 +630,23 @@ verification identifies file formats but does not establish file safety.
 
               {fileResult && (
                 <div className="mt-5 rounded-xl border border-emerald-400/30 bg-slate-950/70 p-4">
+                  {/* Intake heading */}
                   <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-  <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-    <CheckCircle2 className="h-4 w-4" />
-    <span>File Intake Recorded</span>
-  </div>
-  <span className="font-[var(--font-mono)] text-[11px] text-cyan-300">
-    Signature: {fileResult.signature_analysis.analysis_status}
-  </span>
-</div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4" />
+                      <span>File Intake Recorded</span>
+                    </div>
+
+                    <span className="font-[var(--font-mono)] text-[11px] text-cyan-300">
+                      Signature: {fileResult.signature_analysis.analysis_status}
+                    </span>
+                  </div>
 
                   <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
                     {fileResult.message}
                   </p>
 
+                  {/* File metadata */}
                   <dl className="mt-3 grid grid-cols-1 gap-2 font-[var(--font-mono)] text-[11px] sm:grid-cols-2">
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Filename & Size</dt>
@@ -578,12 +655,14 @@ verification identifies file formats but does not establish file safety.
                         {formatBytes(fileResult.metadata.byte_size)}
                       </dd>
                     </div>
+
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Magic Header (Hex)</dt>
                       <dd className="mt-0.5 text-slate-100">
                         {fileResult.metadata.header_hex || "N/A"}
                       </dd>
                     </div>
+
                     <div className="rounded-lg bg-slate-900/80 p-2 sm:col-span-2">
                       <dt className="text-slate-400">File SHA-256</dt>
                       <dd className="mt-0.5 break-all text-purple-200">
@@ -591,40 +670,164 @@ verification identifies file formats but does not establish file safety.
                       </dd>
                     </div>
                   </dl>
+
+                  {/* Stage 3: File Signature Analysis */}
                   <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/80 p-3">
-  <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-    File Signature Analysis
-  </p>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                      File Signature Analysis
+                    </p>
 
-  <dl className="mt-2 grid grid-cols-2 gap-2 font-[var(--font-mono)] text-[11px]">
-    <div>
-      <dt className="text-slate-400">Detected Type</dt>
-      <dd className="mt-1 text-cyan-200">
-        {fileResult.signature_analysis.detected_type.toUpperCase()}
-      </dd>
-    </div>
+                    <dl className="mt-2 grid grid-cols-2 gap-2 font-[var(--font-mono)] text-[11px]">
+                      <div>
+                        <dt className="text-slate-400">Detected Type</dt>
+                        <dd className="mt-1 text-cyan-200">
+                          {fileResult.signature_analysis.detected_type.toUpperCase()}
+                        </dd>
+                      </div>
 
-    <div>
-      <dt className="text-slate-400">Signature Valid</dt>
-      <dd className={
-        fileResult.signature_analysis.signature_valid
-          ? "mt-1 text-emerald-300"
-          : "mt-1 text-amber-300"
-      }>
-        {fileResult.signature_analysis.signature_valid ? "Yes" : "No"}
-      </dd>
-    </div>
-  </dl>
+                      <div>
+                        <dt className="text-slate-400">Signature Valid</dt>
+                        <dd
+                          className={
+                            fileResult.signature_analysis.signature_valid
+                              ? "mt-1 text-emerald-300"
+                              : "mt-1 text-amber-300"
+                          }
+                        >
+                          {fileResult.signature_analysis.signature_valid
+                            ? "Yes"
+                            : "No"}
+                        </dd>
+                      </div>
+                    </dl>
 
-  <p className="mt-2 text-xs leading-relaxed text-slate-300">
-    {fileResult.signature_analysis.explanation}
-  </p>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                      {fileResult.signature_analysis.explanation}
+                    </p>
 
-  <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-    Signature checks identify file formats from their header bytes. They do not
-    establish that a file is safe or free of malware.
-  </p>
-</div>
+                    <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+                      Signature checks identify file formats from their header
+                      bytes. They do not establish that a file is safe or free
+                      of malware.
+                    </p>
+                  </div>
+
+                  {/* Stage 4: File Threat Characteristics */}
+                  <div
+                    className={`mt-3 rounded-lg border bg-slate-900/80 p-3 ${getThreatBorder(fileResult.threat_analysis.risk_level)}`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <ShieldAlert
+                          className={`h-4 w-4 ${getThreatColor(fileResult.threat_analysis.risk_level)}`}
+                        />
+                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                          File Threat Characteristics
+                        </p>
+                      </div>
+
+                      <span
+                        className={`font-[var(--font-mono)] text-xs font-bold uppercase ${getThreatColor(fileResult.threat_analysis.risk_level)}`}
+                      >
+                        {fileResult.threat_analysis.risk_level} risk
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-end justify-between gap-3">
+                      <div>
+                        <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
+                          Heuristic Risk Score
+                        </p>
+                        <p className={`mt-1 text-3xl font-bold ${getThreatColor(fileResult.threat_analysis.risk_level)}`}>
+                          {fileResult.threat_analysis.risk_score}
+                          <span className="text-sm font-medium text-slate-400">
+                            /100
+                          </span>
+                        </p>
+                      </div>
+
+                      <span className="text-right font-[var(--font-mono)] text-[10px] text-slate-400">
+                        {fileResult.threat_analysis.indicators.length} indicator(s)
+                        detected
+                      </span>
+                    </div>
+
+                    <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${getThreatBarColor(fileResult.threat_analysis.risk_level)}`}
+                        style={{
+                          width: `${Math.min(100, Math.max(0, fileResult.threat_analysis.risk_score))}%`,
+                        }}
+                      />
+                    </div>
+
+                    <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                      {fileResult.threat_analysis.summary}
+                    </p>
+
+                    {fileResult.threat_analysis.indicators.length > 0 ? (
+                      <div className="mt-3 space-y-2">
+                        <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
+                          Detected Indicators
+                        </p>
+
+                        <ul className="space-y-2">
+                          {fileResult.threat_analysis.indicators.map(
+                            (indicator, index) => (
+                              <li
+                                key={`${indicator.code}-${index}`}
+                                className="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-xs font-medium text-slate-100">
+                                    {indicator.label}
+                                  </span>
+
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`rounded px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase ${getIndicatorSeverityColor(indicator.severity)}`}
+                                    >
+                                      {indicator.severity}
+                                    </span>
+
+                                    <span className="font-[var(--font-mono)] text-[10px] text-slate-400">
+                                      +{indicator.points} pts
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                                  {indicator.detail}
+                                </p>
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-400/20 bg-emerald-500/5 p-2.5 text-xs text-emerald-200">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                        <span>
+                          No configured suspicious characteristics were detected.
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-500/5 p-2.5 text-[10px] leading-relaxed text-amber-100">
+                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                      <span>
+                        This score is based on static metadata and filename
+                        heuristics. It is a prioritization signal, not a
+                        malware probability or antivirus verdict. Files are not
+                        executed or deeply inspected.
+                      </span>
+                    </div>
+
+                    <p className="mt-2 font-[var(--font-mono)] text-[10px] text-slate-500">
+                      Analysis method:{" "}
+                      {fileResult.threat_analysis.analysis_method}
+                    </p>
+                  </div>
                 </div>
               )}
             </div>

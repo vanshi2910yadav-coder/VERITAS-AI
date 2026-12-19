@@ -1,3 +1,4 @@
+
 """Pydantic request and response schemas with strict validation."""
 
 from __future__ import annotations
@@ -141,12 +142,29 @@ class FileMetadata(BaseModel):
     sha256: str
     header_hex: str
 
+
 class FileSignatureAnalysis(BaseModel):
     detected_type: str
     signature_valid: bool
     extension_matches: bool | None = None
     analysis_status: Literal["verified", "mismatch", "unverified"]
     explanation: str
+
+
+class FileThreatIndicatorSchema(BaseModel):
+    code: str
+    label: str
+    detail: str
+    severity: Literal["low", "medium", "high"]
+    points: int
+
+
+class FileThreatAnalysis(BaseModel):
+    risk_score: int = Field(..., ge=0, le=100)
+    risk_level: Literal["low", "medium", "high"]
+    indicators: list[FileThreatIndicatorSchema]
+    summary: str
+    analysis_method: Literal["static_heuristics"]
 
 
 class FileIntakeResponse(BaseModel):
@@ -157,6 +175,7 @@ class FileIntakeResponse(BaseModel):
     message: str
     metadata: FileMetadata
     signature_analysis: FileSignatureAnalysis
+    threat_analysis: FileThreatAnalysis
     created_at: str
 
 

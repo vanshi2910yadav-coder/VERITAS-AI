@@ -1,3 +1,4 @@
+
 export interface DatabaseHealth {
   engine: "sqlite";
   connected: boolean;
@@ -104,6 +105,22 @@ export interface FileSignatureAnalysis {
   explanation: string;
 }
 
+export interface FileThreatIndicator {
+  code: string;
+  label: string;
+  detail: string;
+  severity: "low" | "medium" | "high";
+  points: number;
+}
+
+export interface FileThreatAnalysis {
+  risk_score: number;
+  risk_level: "low" | "medium" | "high";
+  indicators: FileThreatIndicator[];
+  summary: string;
+  analysis_method: "static_heuristics";
+}
+
 export interface FileIntakeResponse {
   id: string;
   intake_type: "file";
@@ -112,5 +129,6 @@ export interface FileIntakeResponse {
   message: string;
   metadata: FileMetadata;
   signature_analysis: FileSignatureAnalysis;
+  threat_analysis: FileThreatAnalysis;
   created_at: string;
 }

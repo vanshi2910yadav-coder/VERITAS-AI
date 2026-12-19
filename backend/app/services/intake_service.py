@@ -1,4 +1,5 @@
-"""Input validation, normalization, cryptographic hashing, and intake logging."""
+
+"""Input validation, normalization, hashing, static file analysis, and intake logging."""
 
 from __future__ import annotations
 
@@ -12,12 +13,17 @@ from urllib.parse import parse_qs, urlparse, urlunparse
 from fastapi import HTTPException, UploadFile, status
 
 from app.config import Settings
-from app.ml.file_analyzer import analyze_file_signature
 from app.database.repository import insert_intake_record
+from app.ml.file_analyzer import (
+    analyze_file_signature,
+    analyze_file_threat,
+)
 from app.schemas import (
     FileIntakeResponse,
     FileMetadata,
     FileSignatureAnalysis,
+    FileThreatAnalysis,
+    FileThreatIndicatorSchema,
     ParsedURLMetadata,
     URLIntakeResponse,
 )
@@ -57,14 +63,17 @@ def process_url_intake(url: str, settings: Settings) -> URLIntakeResponse:
     hostname = (parsed.hostname or "").lower()
     canonical_netloc = hostname if parsed.port is None else f"{hostname}:{parsed.port}"
     canonical_path = parsed.path or "/"
+
     canonical_url = urlunparse(
         (scheme, canonical_netloc, canonical_path, "", parsed.query, "")
     )
+
     query_param_count = len(parse_qs(parsed.query, keep_blank_values=True))
     url_sha256 = hashlib.sha256(canonical_url.encode("utf-8")).hexdigest()
 
     record_id = str(uuid.uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
+
     metadata = ParsedURLMetadata(
         canonical_url=canonical_url,
         scheme=scheme,
@@ -90,7 +99,7 @@ def process_url_intake(url: str, settings: Settings) -> URLIntakeResponse:
         id=record_id,
         message=(
             "URL validated, normalized, and logged in SQLite. "
-            "Threat scoring models will run on this intake in Stage 2."
+            "The URL phishing analysis model is available through the scan endpoint."
         ),
         parsed=metadata,
         created_at=created_at,
@@ -101,8 +110,9 @@ async def process_file_intake(
     upload: UploadFile,
     settings: Settings,
 ) -> FileIntakeResponse:
-    """Validate uploaded file constraints, compute SHA-256, and persist intake record."""
+    """Validate, hash, statically analyze, and persist an uploaded file."""
     raw_name = (upload.filename or "").strip()
+
     if not raw_name:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -111,14 +121,21 @@ async def process_file_intake(
 
     safe_name = Path(raw_name).name
     extension = Path(safe_name).suffix.lower()
+
     if extension not in ALLOWED_FILE_EXTENSIONS:
         allowed = ", ".join(sorted(ALLOWED_FILE_EXTENSIONS))
         raise HTTPException(
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
-            detail=f"Unsupported file extension '{extension or 'none'}'. Allowed: {allowed}.",
+            detail=(
+                f"Unsupported file extension '{extension or 'none'}'. "
+                f"Allowed: {allowed}."
+            ),
         )
 
-    content_type = (upload.content_type or "application/octet-stream").lower()
+    content_type = (
+        upload.content_type or "application/octet-stream"
+    ).lower()
+
     if (
         content_type != "application/octet-stream"
         and not content_type.startswith(ALLOWED_CONTENT_TYPE_PREFIXES)
@@ -136,19 +153,26 @@ async def process_file_intake(
     try:
         while True:
             chunk = await upload.read(chunk_size)
+
             if not chunk:
                 break
+
             total_bytes += len(chunk)
+
             if total_bytes > settings.max_upload_bytes:
                 max_mb = settings.max_upload_bytes // (1024 * 1024)
+
                 raise HTTPException(
                     status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                    detail=f"File exceeds the {max_mb} MB Stage 1 upload limit.",
+                    detail=f"File exceeds the {max_mb} MB upload limit.",
                 )
+
             if len(header_bytes) < 16:
                 needed = 16 - len(header_bytes)
                 header_bytes += chunk[:needed]
+
             hasher.update(chunk)
+
     finally:
         await upload.close()
 
@@ -158,11 +182,14 @@ async def process_file_intake(
             detail="Uploaded file is empty (0 bytes).",
         )
 
-   
     sha256_hex = hasher.hexdigest()
     header_hex = header_bytes[:8].hex(" ")
 
-    signature_result = analyze_file_signature(safe_name, header_bytes)
+    # Stage 3: Identify the file format from its binary signature.
+    signature_result = analyze_file_signature(
+        safe_name,
+        header_bytes,
+    )
 
     signature_analysis = FileSignatureAnalysis(
         detected_type=signature_result.detected_type,
@@ -172,10 +199,33 @@ async def process_file_intake(
         explanation=signature_result.explanation,
     )
 
+    # Stage 4: Evaluate suspicious characteristics using static heuristics.
+    threat_result = analyze_file_threat(
+        filename=safe_name,
+        byte_size=total_bytes,
+        signature_result=signature_result,
+    )
 
+    threat_analysis = FileThreatAnalysis(
+        risk_score=threat_result.risk_score,
+        risk_level=threat_result.risk_level,
+        indicators=[
+            FileThreatIndicatorSchema(
+                code=indicator.code,
+                label=indicator.label,
+                detail=indicator.detail,
+                severity=indicator.severity,
+                points=indicator.points,
+            )
+            for indicator in threat_result.indicators
+        ],
+        summary=threat_result.summary,
+        analysis_method=threat_result.analysis_method,
+    )
 
     record_id = str(uuid.uuid4())
     created_at = datetime.now(timezone.utc).isoformat()
+
     metadata = FileMetadata(
         filename=safe_name,
         content_type=content_type,
@@ -185,6 +235,7 @@ async def process_file_intake(
         header_hex=header_hex,
     )
 
+    # Preserve the existing intake metadata and database record structure.
     insert_intake_record(
         settings.database_path,
         record_id=record_id,
@@ -198,12 +249,14 @@ async def process_file_intake(
 
     return FileIntakeResponse(
         id=record_id,
-               message=(
+        message=(
             "File validated, SHA-256 hashed, signature-checked, "
-            "and logged in SQLite. Signature verification identifies "
-            "the file format but does not determine whether the file is safe."
+            "and analyzed for suspicious file characteristics. "
+            "The threat score uses static heuristics and is not a "
+            "malware detection verdict."
         ),
         metadata=metadata,
         signature_analysis=signature_analysis,
+        threat_analysis=threat_analysis,
         created_at=created_at,
     )
