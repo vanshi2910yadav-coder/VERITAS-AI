@@ -132,3 +132,46 @@ export interface FileIntakeResponse {
   threat_analysis: FileThreatAnalysis;
   created_at: string;
 }
+
+export interface EmailThreatIndicator {
+  code: string;
+  label: string;
+  detail: string;
+  severity: "low" | "medium" | "high";
+  points: number;
+}
+
+export interface EmailURLPrediction {
+  url: string;
+  predicted_label: "phishing" | "legitimate" | null;
+  verdict:
+    | "high_phishing_risk"
+    | "suspicious"
+    | "low_predicted_risk"
+    | null;
+  phishing_probability: number | null;
+  legitimate_probability: number | null;
+  model_confidence: number | null;
+  risk_score: number | null;
+  model_version: string | null;
+  error: string | null;
+}
+
+export interface EmailScanResponse {
+  scan_id: string;
+  filename: string;
+  sender: string;
+  reply_to: string | null;
+  subject: string;
+  body_text: string;
+  extracted_urls: string[];
+  risk_score: number;
+  risk_level: "low" | "medium" | "high";
+  indicators: EmailThreatIndicator[];
+  summary: string;
+  analysis_method: "static_heuristics";
+  url_ml_available: boolean;
+  url_predictions: EmailURLPrediction[];
+  safety_disclaimer: string;
+  created_at: string;
+}

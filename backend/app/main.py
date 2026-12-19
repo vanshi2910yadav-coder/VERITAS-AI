@@ -1,3 +1,4 @@
+
 """FastAPI application entry point for VERITAS AI."""
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ from app.database.sqlite import init_database
 from app.routes.health import router as health_router
 from app.routes.intake import router as intake_router
 from app.routes.scan import router as scan_router
+from app.routes.email_scan import router as email_scan_router
 
 
 @asynccontextmanager
@@ -28,7 +30,7 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
-        description="VERITAS AI — Verify Before You Trust. Stage 1 Foundation API.",
+        description="VERITAS AI - Verify Before You Trust. Stages 1-5.",
         lifespan=lifespan,
     )
 
@@ -45,7 +47,11 @@ def create_app() -> FastAPI:
         _: Request, exc: RequestValidationError
     ) -> JSONResponse:
         errors = exc.errors()
-        first_msg = errors[0].get("msg", "Invalid request input.") if errors else "Invalid request input."
+        first_msg = (
+            errors[0].get("msg", "Invalid request input.")
+            if errors
+            else "Invalid request input."
+        )
         clean_msg = first_msg.replace("Value error, ", "")
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -63,6 +69,8 @@ def create_app() -> FastAPI:
     application.include_router(health_router)
     application.include_router(intake_router)
     application.include_router(scan_router)
+    application.include_router(email_scan_router)
+
     return application
 
 

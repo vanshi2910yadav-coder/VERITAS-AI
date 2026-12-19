@@ -1,4 +1,6 @@
+
 import type {
+  EmailScanResponse,
   FileIntakeResponse,
   HealthResponse,
   URLIntakeResponse,
@@ -24,20 +26,30 @@ function buildUrl(path: string): string {
 
 async function parseErrorMessage(response: Response): Promise<string> {
   try {
-    const data = (await response.json()) as { detail?: unknown; message?: unknown };
+    const data = (await response.json()) as {
+      detail?: unknown;
+      message?: unknown;
+    };
+
     if (typeof data.detail === "string" && data.detail.trim()) {
       return data.detail;
     }
+
     if (typeof data.message === "string" && data.message.trim()) {
       return data.message;
     }
   } catch {
     // Response body is not JSON; fall back to HTTP status text.
   }
+
   return `Request failed with HTTP ${response.status}${response.statusText ? ` (${response.statusText})` : ""}.`;
 }
 
-async function requestJson<T>(path: string, init?: RequestInit, timeoutMs = 12000): Promise<T> {
+async function requestJson<T>(
+  path: string,
+  init?: RequestInit,
+  timeoutMs = 12000,
+): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
@@ -56,9 +68,14 @@ async function requestJson<T>(path: string, init?: RequestInit, timeoutMs = 1200
     if (err instanceof ApiError) {
       throw err;
     }
+
     if (err instanceof DOMException && err.name === "AbortError") {
-      throw new ApiError("Backend request timed out. Please verify the API server is running.", 504);
+      throw new ApiError(
+        "Backend request timed out. Please verify the API server is running.",
+        504,
+      );
     }
+
     throw new ApiError(
       "Unable to reach the VERITAS AI backend. Start FastAPI on port 8000 or verify VITE_API_BASE_URL.",
       0,
@@ -109,5 +126,20 @@ export function submitFileIntake(file: File): Promise<FileIntakeResponse> {
       body: formData,
     },
     25000,
+  );
+}
+
+export function scanEmailWithAnalysis(file: File): Promise<EmailScanResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return requestJson<EmailScanResponse>(
+    "/api/scan/email",
+    {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: formData,
+    },
+    30000,
   );
 }

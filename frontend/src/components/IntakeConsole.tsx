@@ -7,13 +7,23 @@ import {
   Globe,
   Info,
   Loader2,
+  Mail,
   ShieldAlert,
   Trash2,
   UploadCloud,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { ApiError, scanUrlWithMl, submitFileIntake } from "../lib/api";
-import type { FileIntakeResponse, URLScanResponse } from "../types/api";
+import {
+  ApiError,
+  scanEmailWithAnalysis,
+  scanUrlWithMl,
+  submitFileIntake,
+} from "../lib/api";
+import type {
+  EmailScanResponse,
+  FileIntakeResponse,
+  URLScanResponse,
+} from "../types/api";
 
 interface IntakeConsoleProps {
   onIntakeRecorded: () => void;
@@ -88,6 +98,22 @@ function validateClientFile(file: File): string | null {
   return null;
 }
 
+function validateEmailFile(file: File): string | null {
+  if (file.size === 0) {
+    return "The selected email file is empty.";
+  }
+
+  if (file.size > MAX_FILE_BYTES) {
+    return "Email file exceeds the 25 MB upload limit.";
+  }
+
+  if (!file.name.toLowerCase().endsWith(".eml")) {
+    return "Only .eml email files are supported by the Email Scanner.";
+  }
+
+  return null;
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -118,18 +144,33 @@ function getIndicatorSeverityColor(severity: string): string {
   return "bg-slate-700/70 text-slate-300";
 }
 
+function getUrlVerdictColor(verdict: string | null): string {
+  if (verdict === "high_phishing_risk") return "text-rose-300";
+  if (verdict === "suspicious") return "text-amber-300";
+  return "text-emerald-300";
+}
+
 export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
+  // URL scanner state
   const [urlInput, setUrlInput] = useState("");
   const [urlLoading, setUrlLoading] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
   const [urlResult, setUrlResult] = useState<URLScanResponse | null>(null);
 
+  // File intake state
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [fileLoading, setFileLoading] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [fileResult, setFileResult] = useState<FileIntakeResponse | null>(null);
+
+  // Email scanner state
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedEmail, setSelectedEmail] = useState<File | null>(null);
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailResult, setEmailResult] = useState<EmailScanResponse | null>(null);
 
   async function handleUrlSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -214,6 +255,60 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
     }
   }
 
+  function handleSelectEmail(file: File | null) {
+    setEmailError(null);
+    setEmailResult(null);
+
+    if (!file) {
+      setSelectedEmail(null);
+      return;
+    }
+
+    const validationError = validateEmailFile(file);
+
+    if (validationError) {
+      setSelectedEmail(null);
+      setEmailError(validationError);
+      return;
+    }
+
+    setSelectedEmail(file);
+  }
+
+  async function handleEmailSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEmailError(null);
+    setEmailResult(null);
+
+    if (!selectedEmail) {
+      setEmailError("Select an .eml email file before scanning.");
+      return;
+    }
+
+    const validationError = validateEmailFile(selectedEmail);
+
+    if (validationError) {
+      setEmailError(validationError);
+      return;
+    }
+
+    setEmailLoading(true);
+
+    try {
+      const response = await scanEmailWithAnalysis(selectedEmail);
+      setEmailResult(response);
+      onIntakeRecorded();
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setEmailError(err.message);
+      } else {
+        setEmailError("Unexpected error scanning email.");
+      }
+    } finally {
+      setEmailLoading(false);
+    }
+  }
+
   return (
     <section id="scanner" className="relative py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -223,15 +318,15 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
           </span>
 
           <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
-            URL & Media Verification Workspace
+            URL, Email & Media Verification Workspace
           </h2>
 
           <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
-            The URL scanner runs our trained Scikit-learn phishing detection
-            model with SQLite logging. File uploads perform SHA-256
-            fingerprinting, file signature verification, static threat
-            characteristic analysis, and SQLite intake logging. File analysis
-            uses heuristic indicators and does not confirm malware.
+            VERITAS AI combines trained URL phishing detection, email
+            phishing heuristics, file SHA-256 fingerprinting, file signature
+            verification, and static file threat characteristic analysis.
+            These checks provide security signals, not guaranteed safety or
+            antivirus verdicts.
           </p>
         </div>
 
@@ -292,7 +387,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="submit"
                       disabled={urlLoading}
-                      className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/15 transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
+                      className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-cyan-500/15 transition hover:brightness-110 disabled:opacity-60"
                     >
                       {urlLoading ? (
                         <>
@@ -308,7 +403,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
 
                 <div className="flex items-center justify-between text-xs text-slate-400">
                   <span>
-                    Strict RFC validation + real Scikit-learn probability scoring
+                    Strict URL validation + Scikit-learn probability scoring
                   </span>
 
                   {(urlInput || urlResult || urlError) && (
@@ -319,7 +414,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                         setUrlError(null);
                         setUrlResult(null);
                       }}
-                      className="inline-flex items-center gap-1 text-slate-300 hover:text-white cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-1 text-slate-300 hover:text-white"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Clear</span>
@@ -461,13 +556,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                               </span>
 
                               <span
-                                className={`rounded px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase ${
-                                  signal.severity === "high"
-                                    ? "bg-rose-500/20 text-rose-300"
-                                    : signal.severity === "medium"
-                                      ? "bg-amber-500/20 text-amber-300"
-                                      : "bg-slate-700/70 text-slate-300"
-                                }`}
+                                className={`rounded px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase ${getIndicatorSeverityColor(signal.severity)}`}
                               >
                                 {signal.severity}
                               </span>
@@ -486,8 +575,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
                     <span>
                       {urlResult.safety_disclaimer} Confidence reflects how
-                      strongly this URL matches learned patterns—not guaranteed
-                      accuracy on this individual link.
+                      strongly this URL matches learned patterns, not
+                      guaranteed accuracy on this individual link.
                     </span>
                   </div>
 
@@ -576,7 +665,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white cursor-pointer"
+                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white"
                     >
                       Choose File
                     </button>
@@ -584,7 +673,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="submit"
                       disabled={!selectedFile || fileLoading}
-                      className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {fileLoading ? (
                         <>
@@ -608,7 +697,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                             fileInputRef.current.value = "";
                           }
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white cursor-pointer"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Reset</span>
@@ -630,7 +719,6 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
 
               {fileResult && (
                 <div className="mt-5 rounded-xl border border-emerald-400/30 bg-slate-950/70 p-4">
-                  {/* Intake heading */}
                   <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
                       <CheckCircle2 className="h-4 w-4" />
@@ -646,7 +734,6 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     {fileResult.message}
                   </p>
 
-                  {/* File metadata */}
                   <dl className="mt-3 grid grid-cols-1 gap-2 font-[var(--font-mono)] text-[11px] sm:grid-cols-2">
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Filename & Size</dt>
@@ -671,7 +758,6 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     </div>
                   </dl>
 
-                  {/* Stage 3: File Signature Analysis */}
                   <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/80 p-3">
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                       File Signature Analysis
@@ -712,7 +798,6 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     </p>
                   </div>
 
-                  {/* Stage 4: File Threat Characteristics */}
                   <div
                     className={`mt-3 rounded-lg border bg-slate-900/80 p-3 ${getThreatBorder(fileResult.threat_analysis.risk_level)}`}
                   >
@@ -738,7 +823,9 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                         <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
                           Heuristic Risk Score
                         </p>
-                        <p className={`mt-1 text-3xl font-bold ${getThreatColor(fileResult.threat_analysis.risk_level)}`}>
+                        <p
+                          className={`mt-1 text-3xl font-bold ${getThreatColor(fileResult.threat_analysis.risk_level)}`}
+                        >
                           {fileResult.threat_analysis.risk_score}
                           <span className="text-sm font-medium text-slate-400">
                             /100
@@ -828,6 +915,312 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       {fileResult.threat_analysis.analysis_method}
                     </p>
                   </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+
+          {/* Email Phishing Scanner Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.16 }}
+            className="glass-card glass-card-hover flex flex-col justify-between rounded-2xl p-6"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-amber-400/30 bg-amber-500/10">
+                    <Mail className="h-5 w-5 text-amber-300" />
+                  </div>
+
+                  <div>
+                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                      Email Phishing Scanner
+                    </h3>
+                    <p className="font-[var(--font-mono)] text-xs text-slate-400">
+                      POST /api/scan/email
+                    </p>
+                  </div>
+                </div>
+
+                <span className="rounded-full border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 font-[var(--font-mono)] text-[11px] text-amber-200">
+                  Static Analysis
+                </span>
+              </div>
+
+              <form onSubmit={handleEmailSubmit} className="mt-6 space-y-4">
+                <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-5 text-center">
+                  <input
+                    ref={emailInputRef}
+                    type="file"
+                    accept=".eml,message/rfc822"
+                    onChange={(e) =>
+                      handleSelectEmail(e.target.files?.[0] ?? null)
+                    }
+                    className="sr-only"
+                    id="veritas-email-input"
+                  />
+
+                  <Mail className="mx-auto h-7 w-7 text-amber-300" />
+
+                  <p className="mt-2 text-sm font-medium text-slate-200">
+                    {selectedEmail
+                      ? `${selectedEmail.name} (${formatBytes(selectedEmail.size)})`
+                      : "Select an email message (.eml)"}
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-400">
+                    Upload a saved email file for phishing analysis.
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => emailInputRef.current?.click()}
+                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 hover:text-white"
+                    >
+                      Choose Email
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={!selectedEmail || emailLoading}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {emailLoading ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          <span>Analyzing Email...</span>
+                        </>
+                      ) : (
+                        <span>Scan Email</span>
+                      )}
+                    </button>
+
+                    {(selectedEmail || emailResult || emailError) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedEmail(null);
+                          setEmailError(null);
+                          setEmailResult(null);
+
+                          if (emailInputRef.current) {
+                            emailInputRef.current.value = "";
+                          }
+                        }}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </form>
+
+              {emailError && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs text-rose-200"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+                  <span>{emailError}</span>
+                </div>
+              )}
+
+              {emailResult && (
+                <div
+                  className={`mt-5 rounded-xl border bg-slate-950/75 p-4 ${getThreatBorder(emailResult.risk_level)}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert
+                        className={`h-4 w-4 ${getThreatColor(emailResult.risk_level)}`}
+                      />
+                      <span
+                        className={`text-xs font-semibold uppercase ${getThreatColor(emailResult.risk_level)}`}
+                      >
+                        {emailResult.risk_level} email risk
+                      </span>
+                    </div>
+
+                    <span className="font-[var(--font-mono)] text-xs text-slate-300">
+                      Risk Score: {emailResult.risk_score}/100
+                    </span>
+                  </div>
+
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${getThreatBarColor(emailResult.risk_level)}`}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, emailResult.risk_score))}%`,
+                      }}
+                    />
+                  </div>
+
+                  <dl className="mt-3 space-y-2 text-xs">
+                    <div className="rounded-lg bg-slate-900/80 p-2.5">
+                      <dt className="text-slate-400">Sender</dt>
+                      <dd className="mt-1 break-all text-cyan-200">
+                        {emailResult.sender || "Not available"}
+                      </dd>
+                    </div>
+
+                    <div className="rounded-lg bg-slate-900/80 p-2.5">
+                      <dt className="text-slate-400">Reply-To</dt>
+                      <dd className="mt-1 break-all text-slate-200">
+                        {emailResult.reply_to || "Not provided"}
+                      </dd>
+                    </div>
+
+                    <div className="rounded-lg bg-slate-900/80 p-2.5">
+                      <dt className="text-slate-400">Subject</dt>
+                      <dd className="mt-1 break-words text-slate-100">
+                        {emailResult.subject || "(No subject)"}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                    {emailResult.summary}
+                  </p>
+
+                  <div className="mt-3">
+                    <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
+                      Threat Indicators ({emailResult.indicators.length})
+                    </p>
+
+                    {emailResult.indicators.length > 0 ? (
+                      <ul className="mt-2 space-y-2">
+                        {emailResult.indicators.map((indicator, index) => (
+                          <li
+                            key={`${indicator.code}-${index}`}
+                            className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-xs font-medium text-slate-100">
+                                {indicator.label}
+                              </span>
+
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`rounded px-1.5 py-0.5 font-[var(--font-mono)] text-[10px] uppercase ${getIndicatorSeverityColor(indicator.severity)}`}
+                                >
+                                  {indicator.severity}
+                                </span>
+                                <span className="font-[var(--font-mono)] text-[10px] text-slate-400">
+                                  +{indicator.points} pts
+                                </span>
+                              </div>
+                            </div>
+
+                            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                              {indicator.detail}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 rounded-lg bg-slate-900/70 p-3 text-xs text-slate-300">
+                        No configured suspicious email indicators were detected.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-3">
+                    <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
+                      Extracted URLs ({emailResult.extracted_urls.length})
+                    </p>
+
+                    {emailResult.extracted_urls.length > 0 ? (
+                      <ul className="mt-2 space-y-1.5">
+                        {emailResult.extracted_urls.map((url, index) => (
+                          <li
+                            key={`${url}-${index}`}
+                            className="break-all rounded-lg border border-slate-800 bg-slate-900/70 p-2 text-[11px] text-cyan-200"
+                          >
+                            {url}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-slate-400">
+                        No URLs were extracted from this email.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-3">
+                    <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-slate-400">
+                      URL ML Predictions
+                    </p>
+
+                    {!emailResult.url_ml_available && (
+                      <p className="mt-2 rounded-lg border border-amber-400/20 bg-amber-500/5 p-2.5 text-[11px] text-amber-200">
+                        The URL ML model was unavailable during this scan.
+                      </p>
+                    )}
+
+                    {emailResult.url_predictions.length > 0 ? (
+                      <ul className="mt-2 space-y-2">
+                        {emailResult.url_predictions.map((prediction, index) => (
+                          <li
+                            key={`${prediction.url}-${index}`}
+                            className="rounded-lg border border-slate-800 bg-slate-900/70 p-2.5"
+                          >
+                            <p className="break-all text-[11px] text-cyan-200">
+                              {prediction.url}
+                            </p>
+
+                            {prediction.error ? (
+                              <p className="mt-1 text-[11px] text-amber-300">
+                                Prediction unavailable: {prediction.error}
+                              </p>
+                            ) : (
+                              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                                <span
+                                  className={`text-[11px] font-semibold ${getUrlVerdictColor(prediction.verdict)}`}
+                                >
+                                  {prediction.verdict || "No verdict"}
+                                </span>
+
+                                <span className="font-[var(--font-mono)] text-[10px] text-slate-300">
+                                  {prediction.phishing_probability != null
+                                    ? `Phishing: ${(prediction.phishing_probability * 100).toFixed(1)}%`
+                                    : "Probability unavailable"}
+                                </span>
+                              </div>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mt-2 text-xs text-slate-400">
+                        No URL predictions are available.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/70 p-3">
+                    <p className="text-xs font-semibold text-slate-200">
+                      Email Body Preview
+                    </p>
+                    <p className="mt-2 max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-[11px] leading-relaxed text-slate-400">
+                      {emailResult.body_text || "No readable body text found."}
+                    </p>
+                  </div>
+
+                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/20 bg-amber-500/5 p-2.5 text-[10px] leading-relaxed text-amber-100">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                    <span>{emailResult.safety_disclaimer}</span>
+                  </div>
+
+                  <p className="mt-2 font-[var(--font-mono)] text-[10px] text-slate-500">
+                    Analysis method: {emailResult.analysis_method}
+                  </p>
                 </div>
               )}
             </div>

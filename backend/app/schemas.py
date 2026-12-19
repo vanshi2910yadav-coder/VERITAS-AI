@@ -182,3 +182,44 @@ class FileIntakeResponse(BaseModel):
 class ErrorResponse(BaseModel):
     detail: str
     code: str
+class EmailThreatIndicatorSchema(BaseModel):
+    code: str
+    label: str
+    detail: str
+    severity: Literal["low", "medium", "high"]
+    points: int
+
+
+class EmailURLPredictionSchema(BaseModel):
+    url: str
+    predicted_label: Literal["phishing", "legitimate"] | None = None
+    verdict: Literal[
+        "high_phishing_risk",
+        "suspicious",
+        "low_predicted_risk",
+    ] | None = None
+    phishing_probability: float | None = None
+    legitimate_probability: float | None = None
+    model_confidence: float | None = None
+    risk_score: float | None = None
+    model_version: str | None = None
+    error: str | None = None
+
+
+class EmailScanResponse(BaseModel):
+    scan_id: str
+    filename: str
+    sender: str
+    reply_to: str | None = None
+    subject: str
+    body_text: str
+    extracted_urls: list[str]
+    risk_score: int = Field(..., ge=0, le=100)
+    risk_level: Literal["low", "medium", "high"]
+    indicators: list[EmailThreatIndicatorSchema]
+    summary: str
+    analysis_method: Literal["static_heuristics"]
+    url_ml_available: bool
+    url_predictions: list[EmailURLPredictionSchema]
+    safety_disclaimer: str
+    created_at: str
