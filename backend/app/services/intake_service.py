@@ -13,7 +13,10 @@ from urllib.parse import parse_qs, urlparse, urlunparse
 from fastapi import HTTPException, UploadFile, status
 
 from app.config import Settings
-from app.database.repository import insert_intake_record
+from app.database.repository import (
+    insert_file_scan_result,
+    insert_intake_record,
+)
 from app.ml.file_analyzer import (
     analyze_file_signature,
     analyze_file_threat,
@@ -110,7 +113,7 @@ async def process_file_intake(
     upload: UploadFile,
     settings: Settings,
 ) -> FileIntakeResponse:
-    """Validate, hash, statically analyze, and persist an uploaded file."""
+    """Validate, hash, analyze, and persist an uploaded file."""
     raw_name = (upload.filename or "").strip()
 
     if not raw_name:
@@ -235,7 +238,7 @@ async def process_file_intake(
         header_hex=header_hex,
     )
 
-    # Preserve the existing intake metadata and database record structure.
+    # Preserve the existing Stage 1 intake metadata and database record.
     insert_intake_record(
         settings.database_path,
         record_id=record_id,
@@ -247,7 +250,7 @@ async def process_file_intake(
         created_at=created_at,
     )
 
-    return FileIntakeResponse(
+    response = FileIntakeResponse(
         id=record_id,
         message=(
             "File validated, SHA-256 hashed, signature-checked, "
@@ -260,3 +263,30 @@ async def process_file_intake(
         threat_analysis=threat_analysis,
         created_at=created_at,
     )
+
+    # Stage 6: Persist the complete Stage 3 and Stage 4 analysis.
+    analysis_json = json.dumps(
+        {
+            "metadata": metadata.model_dump(mode="json"),
+            "signature_analysis": signature_analysis.model_dump(mode="json"),
+            "threat_analysis": threat_analysis.model_dump(mode="json"),
+        },
+        ensure_ascii=False,
+    )
+
+    insert_file_scan_result(
+        settings.database_path,
+        scan_id=record_id,
+        intake_id=record_id,
+        filename=safe_name,
+        sha256=sha256_hex,
+        byte_size=total_bytes,
+        detected_type=signature_analysis.detected_type,
+        signature_valid=signature_analysis.signature_valid,
+        risk_score=threat_analysis.risk_score,
+        risk_level=threat_analysis.risk_level,
+        analysis_json=analysis_json,
+        created_at=created_at,
+    )
+
+    return response

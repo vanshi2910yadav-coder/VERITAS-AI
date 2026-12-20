@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,6 +12,7 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile, status
 
 from app.config import Settings
+from app.database.repository import insert_email_scan_result
 from app.ml.email_analyzer import analyze_email
 from app.ml.url_detector import (
     ModelArtifactNotFoundError,
@@ -28,7 +31,7 @@ async def scan_email_file(
     file: UploadFile,
     settings: Settings,
 ) -> EmailScanResponse:
-    """Validate and analyze an uploaded .eml file and its extracted URLs."""
+    """Validate, analyze, and persist an uploaded .eml file."""
 
     filename = Path(file.filename or "").name
 
@@ -105,7 +108,7 @@ async def scan_email_file(
             if item.predicted_label is None and item.error is None:
                 item.error = "URL phishing model is unavailable."
 
-    return EmailScanResponse(
+    response = EmailScanResponse(
         scan_id=str(uuid.uuid4()),
         filename=filename,
         sender=analysis.sender,
@@ -132,3 +135,27 @@ async def scan_email_file(
         safety_disclaimer=SAFETY_DISCLAIMER,
         created_at=datetime.now(timezone.utc).isoformat(),
     )
+
+    try:
+        insert_email_scan_result(
+            settings.database_path,
+            scan_id=response.scan_id,
+            filename=response.filename,
+            sender=response.sender,
+            reply_to=response.reply_to,
+            subject=response.subject,
+            risk_score=response.risk_score,
+            risk_level=response.risk_level,
+            analysis_json=json.dumps(
+                response.model_dump(mode="json"),
+                ensure_ascii=False,
+            ),
+            created_at=response.created_at,
+        )
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Email analysis completed, but the result could not be saved.",
+        ) from exc
+
+    return response

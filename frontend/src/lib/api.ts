@@ -3,6 +3,7 @@ import type {
   EmailScanResponse,
   FileIntakeResponse,
   HealthResponse,
+  RecentScanHistoryItem,
   URLIntakeResponse,
   URLScanResponse,
 } from "../types/api";
@@ -90,6 +91,20 @@ export function fetchHealth(): Promise<HealthResponse> {
     method: "GET",
     headers: { Accept: "application/json" },
   });
+}
+
+export function fetchRecentScanHistory(
+  limit = 10,
+): Promise<RecentScanHistoryItem[]> {
+  const boundedLimit = Math.max(1, Math.min(Math.floor(limit), 50));
+
+  return requestJson<RecentScanHistoryItem[]>(
+    `/api/scans/history?limit=${boundedLimit}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    },
+  );
 }
 
 export function submitUrlIntake(url: string): Promise<URLIntakeResponse> {

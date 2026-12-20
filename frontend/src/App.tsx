@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from "react";
 import { AuthenticitySection } from "./components/AuthenticitySection";
 import { FeaturesSection } from "./components/FeaturesSection";
@@ -6,6 +7,7 @@ import { HeroSection } from "./components/HeroSection";
 import { HowItWorksSection } from "./components/HowItWorksSection";
 import { IntakeConsole } from "./components/IntakeConsole";
 import { Navbar } from "./components/Navbar";
+import { ScanDashboard } from "./components/ScanDashboard";
 import { ApiError, fetchHealth } from "./lib/api";
 import type { HealthResponse } from "./types/api";
 
@@ -77,6 +79,9 @@ export function App() {
           lastCheckedAt={lastCheckedAt}
           onRefreshHealth={() => void loadHealth()}
         />
+
+        <ScanDashboard />
+
         <IntakeConsole onIntakeRecorded={() => void loadHealth()} />
         <FeaturesSection />
         <AuthenticitySection health={health} />

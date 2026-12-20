@@ -175,3 +175,18 @@ export interface EmailScanResponse {
   safety_disclaimer: string;
   created_at: string;
 }
+
+export interface RecentScanHistoryItem {
+  scan_id: string;
+  scan_type: "url" | "file" | "email";
+  target_label: string;
+  risk_score: number;
+  risk_level: "low" | "medium" | "high";
+  created_at: string;
+  verdict:
+    | "high_phishing_risk"
+    | "suspicious"
+    | "low_predicted_risk"
+    | null;
+  sender: string | null;
+}

@@ -182,6 +182,8 @@ class FileIntakeResponse(BaseModel):
 class ErrorResponse(BaseModel):
     detail: str
     code: str
+
+
 class EmailThreatIndicatorSchema(BaseModel):
     code: str
     label: str
@@ -223,3 +225,18 @@ class EmailScanResponse(BaseModel):
     url_predictions: list[EmailURLPredictionSchema]
     safety_disclaimer: str
     created_at: str
+
+
+class RecentScanHistoryItem(BaseModel):
+    scan_id: str
+    scan_type: Literal["url", "file", "email"]
+    target_label: str
+    risk_score: float = Field(..., ge=0, le=100)
+    risk_level: Literal["low", "medium", "high"]
+    created_at: str
+    verdict: Literal[
+        "high_phishing_risk",
+        "suspicious",
+        "low_predicted_risk",
+    ] | None = None
+    sender: str | None = None

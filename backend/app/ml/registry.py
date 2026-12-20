@@ -1,3 +1,4 @@
+
 """Runtime inspection of ML dependencies and trained model readiness."""
 
 from __future__ import annotations
@@ -33,8 +34,9 @@ def get_ml_status() -> dict[str, object]:
 
     if url_model_ready:
         note = (
-            "Phishing URL Scikit-learn model loaded and active (/api/scan/url). "
-            "Media deepfake OpenCV pipeline remains queued for the next Stage 2 milestone."
+            "The phishing URL Scikit-learn model is loaded and active "
+            "(/api/scan/url). OpenCV is installed, but no media deepfake "
+            "detection pipeline is currently registered."
         )
         stage = "stage_2_url_ml_active"
     else:
