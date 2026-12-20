@@ -1,8 +1,8 @@
-"""Health diagnostic service checking SQLite and backend modules."""
+
+"""Health diagnostic service checking SQLite, PostgreSQL, and backend modules."""
 
 from __future__ import annotations
 
-import sqlite3
 import time
 from datetime import datetime, timezone
 
@@ -15,22 +15,33 @@ _PROCESS_STARTED_AT = time.monotonic()
 
 
 def build_health_report(settings: Settings) -> HealthResponse:
-    """Gather real operational health data from SQLite and loaded modules."""
+    """Gather operational health data from the configured database and modules."""
     uptime_seconds = round(time.monotonic() - _PROCESS_STARTED_AT, 2)
     timestamp = datetime.now(timezone.utc).isoformat()
 
+    database_url = str(settings.database_path)
+    database_engine = (
+        "postgresql"
+        if database_url.startswith(("postgres://", "postgresql://"))
+        else "sqlite"
+    )
+
     try:
         latency_ms, intake_records = ping_database(settings.database_path)
+
         db_health = DatabaseHealth(
+            engine=database_engine,
             connected=True,
             latency_ms=latency_ms,
             intake_records=intake_records,
         )
         overall_status = "ok"
-    except sqlite3.Error as exc:
+
+    except Exception:
         db_health = DatabaseHealth(
+            engine=database_engine,
             connected=False,
-            error=f"SQLite check failed: {exc}",
+            error="Database connection or health check failed.",
         )
         overall_status = "degraded"
 

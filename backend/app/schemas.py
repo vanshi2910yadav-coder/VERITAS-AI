@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 
 
 class DatabaseHealth(BaseModel):
-    engine: Literal["sqlite"] = "sqlite"
+    engine: Literal["sqlite", "postgresql"] = "sqlite"
     connected: bool
     latency_ms: float | None = None
     intake_records: int | None = None
