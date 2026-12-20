@@ -13,3 +13,5 @@ services:
         value: "25"
       - key: VERITAS_CORS_ORIGINS
         sync: false
+              - key: DATABASE_URL
+        sync: false

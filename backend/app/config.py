@@ -20,14 +20,20 @@ class Settings:
     app_name: str
     app_version: str
     environment: str
-    database_path: Path
+    database_path: Path | str
     cors_origins: list[str]
     max_upload_bytes: int
 
 
 def get_settings() -> Settings:
     default_db = BASE_DIR / "data" / "veritas.db"
-    db_env = os.getenv("VERITAS_DB_PATH", str(default_db))
+    database_url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("VERITAS_DATABASE_URL")
+        or os.getenv("VERITAS_DB_PATH")
+    )
+    db_value: Path | str = database_url if database_url else default_db
+
     cors_env = os.getenv(
         "VERITAS_CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",
@@ -38,7 +44,7 @@ def get_settings() -> Settings:
         app_name="VERITAS AI API",
         app_version="0.1.0",
         environment=os.getenv("VERITAS_ENV", "development"),
-        database_path=Path(db_env),
+        database_path=db_value,
         cors_origins=_parse_csv(
             cors_env,
             ["http://localhost:5173", "http://127.0.0.1:5173"],
