@@ -1,0 +1,137 @@
+﻿"""OpenCV-based image and video forensic screening for VERITAS AI."""
+
+from __future__ import annotations
+
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+
+MAX_VIDEO_SAMPLES = 12
+
+
+def _frame_metrics(frame: np.ndarray) -> dict:
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+    return {
+        "width": int(frame.shape[1]),
+        "height": int(frame.shape[0]),
+        "sharpness": round(
+            float(cv2.Laplacian(gray, cv2.CV_64F).var()), 2
+        ),
+        "brightness": round(float(np.mean(gray)), 2),
+    }
+
+
+def _result(media_type: str, metrics: list[dict], **extra) -> dict:
+    if not metrics:
+        raise ValueError("Media could not be decoded.")
+
+    return {
+        "media_type": media_type,
+        "status": "screened",
+        "verdict": "inconclusive",
+        "deepfake_model_available": False,
+        "analysis_method": "opencv_forensic_screening",
+        "frames_analyzed": len(metrics),
+        "metrics": metrics,
+        "summary": (
+            "Media was decoded and screened for basic visual characteristics. "
+            "No trained deepfake classifier is currently configured; "
+            "these measurements cannot establish whether media is synthetic."
+        ),
+        **extra,
+    }
+
+
+def analyze_image_bytes(content: bytes) -> dict:
+    """Decode an image and report basic forensic measurements."""
+
+    if not content:
+        raise ValueError("Image is empty.")
+
+    encoded = np.frombuffer(content, dtype=np.uint8)
+    image = cv2.imdecode(encoded, cv2.IMREAD_COLOR)
+
+    if image is None:
+        raise ValueError("Image could not be decoded.")
+
+    return _result("image", [_frame_metrics(image)])
+
+
+def analyze_video_bytes(content: bytes, extension: str = ".mp4") -> dict:
+    """Sample video frames and report basic forensic measurements."""
+
+    if not content:
+        raise ValueError("Video is empty.")
+
+    if extension.lower() not in {".mp4", ".mov", ".webm"}:
+        raise ValueError("Unsupported video format.")
+
+    temp_path = None
+    capture = None
+
+    try:
+        with tempfile.NamedTemporaryFile(
+            suffix=extension.lower(), delete=False
+        ) as temp_file:
+            temp_file.write(content)
+            temp_path = Path(temp_file.name)
+
+        capture = cv2.VideoCapture(str(temp_path))
+
+        if not capture.isOpened():
+            raise ValueError("Video could not be decoded.")
+
+        frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = float(capture.get(cv2.CAP_PROP_FPS))
+
+        if frame_count > 0:
+            indices = np.linspace(
+                0,
+                frame_count - 1,
+                min(MAX_VIDEO_SAMPLES, frame_count),
+                dtype=int,
+            )
+        else:
+            indices = range(MAX_VIDEO_SAMPLES)
+
+        metrics = []
+
+        for index in indices:
+            if frame_count > 0:
+                capture.set(cv2.CAP_PROP_POS_FRAMES, int(index))
+
+            success, frame = capture.read()
+
+            if not success:
+                if frame_count == 0:
+                    break
+                continue
+
+            metrics.append(_frame_metrics(frame))
+
+        if not metrics:
+            raise ValueError("No readable video frames were found.")
+
+        duration = (
+            round(frame_count / fps, 2)
+            if frame_count > 0 and fps > 0
+            else None
+        )
+
+        return _result(
+            "video",
+            metrics,
+            fps=round(fps, 2) if fps > 0 else None,
+            duration_seconds=duration,
+        )
+
+    finally:
+        if capture is not None:
+            capture.release()
+
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)

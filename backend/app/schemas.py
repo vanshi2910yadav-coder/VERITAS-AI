@@ -240,3 +240,25 @@ class RecentScanHistoryItem(BaseModel):
         "low_predicted_risk",
     ] | None = None
     sender: str | None = None
+
+class MediaFrameMetrics(BaseModel):
+    width: int = Field(..., ge=1)
+    height: int = Field(..., ge=1)
+    sharpness: float
+    brightness: float = Field(..., ge=0, le=255)
+
+
+class MediaScanResponse(BaseModel):
+    media_type: Literal["image", "video"]
+    status: Literal["screened"]
+    verdict: Literal["inconclusive"]
+    deepfake_model_available: bool
+    analysis_method: Literal["opencv_forensic_screening"]
+    frames_analyzed: int = Field(..., ge=1)
+    metrics: list[MediaFrameMetrics]
+    summary: str
+    filename: str
+    byte_size: int = Field(..., ge=1)
+    content_type: str
+    fps: float | None = None
+    duration_seconds: float | None = None

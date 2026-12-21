@@ -1,4 +1,4 @@
-
+﻿
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -16,11 +16,13 @@ import { useRef, useState } from "react";
 import {
   ApiError,
   scanEmailWithAnalysis,
+  scanMediaWithAnalysis,
   scanUrlWithMl,
   submitFileIntake,
 } from "../lib/api";
 import type {
   EmailScanResponse,
+  MediaScanResponse,
   FileIntakeResponse,
   URLScanResponse,
 } from "../types/api";
@@ -171,6 +173,12 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
   const [emailLoading, setEmailLoading] = useState(false);
   const [emailError, setEmailError] = useState<string | null>(null);
   const [emailResult, setEmailResult] = useState<EmailScanResponse | null>(null);
+  // Image and video forensic screening state
+  const mediaInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaResult, setMediaResult] = useState<MediaScanResponse | null>(null);
 
   async function handleUrlSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -309,6 +317,47 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
     }
   }
 
+  function handleSelectMedia(file: File | null) {
+    setMediaError(null);
+    setMediaResult(null);
+    if (!file) {
+      setSelectedMedia(null);
+      return;
+    }
+
+    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    const allowed = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".mov", ".webm"];
+    if (!allowed.includes(extension)) {
+      setSelectedMedia(null);
+      setMediaError("Supported formats: JPG, PNG, WEBP, GIF, MP4, MOV and WEBM.");
+      return;
+    }
+    if (file.size === 0 || file.size > MAX_FILE_BYTES) {
+      setSelectedMedia(null);
+      setMediaError(file.size === 0 ? "The selected media file is empty." : "Media exceeds the 25 MB upload limit.");
+      return;
+    }
+    setSelectedMedia(file);
+  }
+
+  async function handleMediaSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMediaError(null);
+    setMediaResult(null);
+    if (!selectedMedia) {
+      setMediaError("Choose an image or video before screening.");
+      return;
+    }
+
+    setMediaLoading(true);
+    try {
+      setMediaResult(await scanMediaWithAnalysis(selectedMedia));
+    } catch (err) {
+      setMediaError(err instanceof ApiError ? err.message : "Unexpected error screening media.");
+    } finally {
+      setMediaLoading(false);
+    }
+  }
   return (
     <section id="scanner" className="relative py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -517,7 +566,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                           (ROC-AUC{" "}
                           {urlResult.model_test_metrics.roc_auc != null
                             ? urlResult.model_test_metrics.roc_auc.toFixed(3)
-                            : "—"}
+                            : "â€”"}
                           )
                         </span>
                       </dd>
@@ -581,7 +630,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </div>
 
                   <p className="mt-2.5 truncate font-[var(--font-mono)] text-[10px] text-slate-400">
-                    {urlResult.model_version} · SHA-256{" "}
+                    {urlResult.model_version} Â· SHA-256{" "}
                     {urlResult.parsed.url_sha256}
                   </p>
                 </div>
@@ -658,7 +707,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </p>
 
                   <p className="mt-1 text-xs text-slate-400">
-                    PNG, JPG, WEBP, MP4, WAV, PDF, JSON, EML · Real SHA-256 hashing
+                    PNG, JPG, WEBP, MP4, WAV, PDF, JSON, EML Â· Real SHA-256 hashing
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
@@ -738,7 +787,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Filename & Size</dt>
                       <dd className="mt-0.5 truncate text-cyan-200">
-                        {fileResult.metadata.filename} ·{" "}
+                        {fileResult.metadata.filename} Â·{" "}
                         {formatBytes(fileResult.metadata.byte_size)}
                       </dd>
                     </div>
@@ -1225,8 +1274,139 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               )}
             </div>
           </motion.div>
+          {/* Image and Video Forensic Screening Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.24 }}
+            className="glass-card glass-card-hover flex flex-col rounded-2xl p-6"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/10">
+                  <ShieldAlert className="h-5 w-5 text-violet-300" />
+                </div>
+                <div>
+                  <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                    Image & Video Screening
+                  </h3>
+                  <p className="font-[var(--font-mono)] text-xs text-slate-400">
+                    POST /api/scan/media
+                  </p>
+                </div>
+              </div>
+              <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-2.5 py-1 font-[var(--font-mono)] text-[11px] text-violet-200">
+                OpenCV
+              </span>
+            </div>
+
+            <form onSubmit={handleMediaSubmit} className="mt-6 space-y-4">
+              <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-5 text-center">
+                <input
+                  ref={mediaInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm"
+                  onChange={(e) => handleSelectMedia(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                  id="veritas-media-input"
+                />
+                <UploadCloud className="mx-auto h-7 w-7 text-violet-300" />
+                <p className="mt-2 break-all text-sm font-medium text-slate-200">
+                  {selectedMedia
+                    ? `${selectedMedia.name} (${formatBytes(selectedMedia.size)})`
+                    : "Select an image or video for screening"}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  JPG, PNG, WEBP, GIF, MP4, MOV, WEBM · Max 25 MB
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => mediaInputRef.current?.click()}
+                    className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-violet-400/50 hover:text-white"
+                  >
+                    Choose Media
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={!selectedMedia || mediaLoading}
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {mediaLoading ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        Screening...
+                      </>
+                    ) : "Screen Media"}
+                  </button>
+                  {(selectedMedia || mediaResult || mediaError) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedMedia(null);
+                        setMediaResult(null);
+                        setMediaError(null);
+                        if (mediaInputRef.current) mediaInputRef.current.value = "";
+                      }}
+                      className="rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+              </div>
+            </form>
+
+            {mediaError && (
+              <div role="alert" className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+                <AlertTriangle className="mr-2 inline h-4 w-4" />
+                {mediaError}
+              </div>
+            )}
+
+            {mediaResult && (
+              <div className="mt-5 rounded-xl border border-amber-400/30 bg-slate-950/75 p-4">
+                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 text-xs font-semibold text-amber-200">
+                  <Info className="h-4 w-4" />
+                  Forensic Screening Complete · Inconclusive
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-2 font-[var(--font-mono)] text-[11px]">
+                  <div className="rounded-lg bg-slate-900/80 p-2.5">
+                    <dt className="text-slate-400">Media Type</dt>
+                    <dd className="mt-1 text-cyan-200">{mediaResult.media_type.toUpperCase()}</dd>
+                  </div>
+                  <div className="rounded-lg bg-slate-900/80 p-2.5">
+                    <dt className="text-slate-400">Frames Analyzed</dt>
+                    <dd className="mt-1 text-cyan-200">{mediaResult.frames_analyzed}</dd>
+                  </div>
+                  <div className="col-span-2 rounded-lg bg-slate-900/80 p-2.5">
+                    <dt className="text-slate-400">File</dt>
+                    <dd className="mt-1 break-all text-slate-200">{mediaResult.filename}</dd>
+                  </div>
+                  {mediaResult.duration_seconds != null && (
+                    <div className="rounded-lg bg-slate-900/80 p-2.5">
+                      <dt className="text-slate-400">Duration</dt>
+                      <dd className="mt-1 text-cyan-200">{mediaResult.duration_seconds.toFixed(2)} s</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                  {mediaResult.summary}
+                </p>
+                <div className="mt-3 rounded-lg border border-amber-400/25 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-100">
+                  No trained deepfake classifier is configured. OpenCV screening measures basic image and video characteristics; it cannot determine whether media is genuine or AI-generated.
+                </div>
+                <p className="mt-2 font-[var(--font-mono)] text-[10px] text-slate-500">
+                  Method: {mediaResult.analysis_method} · Model available: No
+                </p>
+              </div>
+            )}
+          </motion.div>
         </div>
       </div>
     </section>
   );
 }
+
+

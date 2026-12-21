@@ -1,6 +1,7 @@
-
+﻿
 import type {
   EmailScanResponse,
+  MediaScanResponse,
   FileIntakeResponse,
   HealthResponse,
   RecentScanHistoryItem,
@@ -158,3 +159,20 @@ export function scanEmailWithAnalysis(file: File): Promise<EmailScanResponse> {
     30000,
   );
 }
+
+export function scanMediaWithAnalysis(file: File): Promise<MediaScanResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return requestJson<MediaScanResponse>(
+    "/api/scan/media",
+    {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: formData,
+    },
+    60000,
+  );
+}
+
+

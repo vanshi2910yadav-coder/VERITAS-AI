@@ -190,3 +190,26 @@ export interface RecentScanHistoryItem {
     | null;
   sender: string | null;
 }
+
+export interface MediaFrameMetrics {
+  width: number;
+  height: number;
+  sharpness: number;
+  brightness: number;
+}
+
+export interface MediaScanResponse {
+  media_type: "image" | "video";
+  status: "screened";
+  verdict: "inconclusive";
+  deepfake_model_available: boolean;
+  analysis_method: "opencv_forensic_screening";
+  frames_analyzed: number;
+  metrics: MediaFrameMetrics[];
+  summary: string;
+  filename: string;
+  byte_size: number;
+  content_type: string;
+  fps: number | null;
+  duration_seconds: number | null;
+}

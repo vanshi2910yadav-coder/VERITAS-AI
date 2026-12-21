@@ -1,4 +1,4 @@
-
+﻿
 """FastAPI application entry point for VERITAS AI."""
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from app.routes.health import router as health_router
 from app.routes.intake import router as intake_router
 from app.routes.scan import router as scan_router
 from app.routes.email_scan import router as email_scan_router
+from app.routes.media_scan import router as media_scan_router
 
 
 @asynccontextmanager
@@ -70,8 +71,10 @@ def create_app() -> FastAPI:
     application.include_router(intake_router)
     application.include_router(scan_router)
     application.include_router(email_scan_router)
+    application.include_router(media_scan_router)
 
     return application
 
 
 app = create_app()
+
