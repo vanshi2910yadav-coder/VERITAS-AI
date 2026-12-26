@@ -48,3 +48,16 @@ Thumbs.db
 
 # Temporary stage backups
 *.stage6-backup
+
+# Local deepfake model weights
+backend/app/ml/artifacts/deepfake_efficientnet_b2.bin
+
+# Large local model checkpoints
+backend/app/ml/artifacts/*.pth
+backend/app/ml/artifacts/*.safetensors
+
+# Local evaluation samples
+backend/local_test_samples/
+
+# Downloaded model release archive
+backend/app/ml/artifacts/veritas-models-v1.0.0.zip

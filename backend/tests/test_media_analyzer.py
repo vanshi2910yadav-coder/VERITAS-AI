@@ -1,22 +1,125 @@
-﻿import cv2
+import cv2
 import numpy as np
 import pytest
+
+from unittest.mock import patch
 
 from app.ml.media_analyzer import analyze_image_bytes
 
 
-def test_image_screening_returns_inconclusive_verdict():
+def test_image_screening_returns_classifier_result():
     image = np.zeros((128, 128, 3), dtype=np.uint8)
     success, encoded = cv2.imencode(".png", image)
-
     assert success
-    result = analyze_image_bytes(encoded.tobytes())
+
+    prediction = {
+        "model_available": True,
+        "face_detected": True,
+        "face_confidence": 98.5,
+        "fake_confidence": 96.2,
+        "real_confidence": 3.8,
+        "verdict": "likely_fake",
+        "analysis_method": "efficientnet_b2_face_classifier",
+        "summary": "Test classifier result.",
+    }
+
+    ai_prediction = {
+        "model_available": True,
+        "verdict": "likely_ai_generated",
+        "ai_probability": 91.0,
+        "real_probability": 9.0,
+        "analysis_method": "imager_1_tiny_resnet50",
+        "summary": "Test AI-image result.",
+    }
+
+    with (
+        patch("app.ml.media_analyzer.classify_image", return_value=prediction),
+        patch("app.ml.media_analyzer.classify_ai_image", return_value=ai_prediction),
+    ):
+        result = analyze_image_bytes(encoded.tobytes())
 
     assert result["media_type"] == "image"
     assert result["status"] == "screened"
+    assert result["verdict"] == "likely_fake"
+    assert result["deepfake_model_available"] is True
+    assert result["fake_confidence"] == 96.2
+    assert result["real_confidence"] == 3.8
+    assert result["frames_analyzed"] == 1
+    assert result["ai_image_model_available"] is True
+    assert result["ai_image_verdict"] == "likely_ai_generated"
+    assert result["ai_probability"] == 91.0
+    assert result["real_image_probability"] == 9.0
+
+
+def test_image_without_face_remains_inconclusive():
+    image = np.zeros((128, 128, 3), dtype=np.uint8)
+    success, encoded = cv2.imencode(".png", image)
+    assert success
+
+    prediction = {
+        "model_available": True,
+        "face_detected": False,
+        "verdict": "inconclusive",
+        "analysis_method": "efficientnet_b2_face_classifier",
+        "summary": "No qualifying face was detected.",
+    }
+
+    ai_prediction = {
+        "model_available": True,
+        "verdict": "inconclusive",
+        "ai_probability": 50.0,
+        "real_probability": 50.0,
+        "analysis_method": "imager_1_tiny_resnet50",
+        "summary": "Uncertain image result.",
+    }
+
+    with (
+        patch("app.ml.media_analyzer.classify_image", return_value=prediction),
+        patch("app.ml.media_analyzer.classify_ai_image", return_value=ai_prediction),
+    ):
+        result = analyze_image_bytes(encoded.tobytes())
+
+    assert result["verdict"] == "inconclusive"
+    assert result["deepfake_model_available"] is True
+    assert result["face_detected"] is False
+    assert result["ai_image_model_available"] is True
+    assert result["ai_image_verdict"] == "inconclusive"
+
+
+def test_image_classifier_unavailable_falls_back_safely():
+    image = np.zeros((128, 128, 3), dtype=np.uint8)
+    success, encoded = cv2.imencode(".png", image)
+    assert success
+
+    prediction = {
+        "model_available": False,
+        "face_detected": False,
+        "verdict": "inconclusive",
+        "analysis_method": "opencv_forensic_screening",
+        "summary": "Classifier unavailable.",
+    }
+
+    ai_prediction = {
+        "model_available": False,
+        "verdict": "inconclusive",
+        "ai_probability": None,
+        "real_probability": None,
+        "analysis_method": "imager_1_tiny_resnet50",
+        "summary": "AI image model unavailable.",
+    }
+
+    with (
+        patch("app.ml.media_analyzer.classify_image", return_value=prediction),
+        patch("app.ml.media_analyzer.classify_ai_image", return_value=ai_prediction),
+    ):
+        result = analyze_image_bytes(encoded.tobytes())
+
     assert result["verdict"] == "inconclusive"
     assert result["deepfake_model_available"] is False
-    assert result["frames_analyzed"] == 1
+    assert result["analysis_method"] == "opencv_forensic_screening"
+    assert result["ai_image_model_available"] is False
+    assert result["ai_image_verdict"] == "inconclusive"
+    assert result["ai_probability"] is None
 
 
 def test_empty_image_is_rejected():

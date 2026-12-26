@@ -1,9 +1,9 @@
-services:
+﻿services:
   - type: web
     name: veritas-ai-backend
     runtime: python
     rootDir: backend
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python download_models.py
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
@@ -13,5 +13,5 @@ services:
         value: "25"
       - key: VERITAS_CORS_ORIGINS
         sync: false
-              - key: DATABASE_URL
+      - key: DATABASE_URL
         sync: false

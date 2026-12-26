@@ -251,9 +251,12 @@ class MediaFrameMetrics(BaseModel):
 class MediaScanResponse(BaseModel):
     media_type: Literal["image", "video"]
     status: Literal["screened"]
-    verdict: Literal["inconclusive"]
+    verdict: Literal["likely_fake", "likely_real", "inconclusive"]
     deepfake_model_available: bool
-    analysis_method: Literal["opencv_forensic_screening"]
+    analysis_method: Literal[
+        "opencv_forensic_screening",
+        "efficientnet_b2_face_classifier",
+    ]
     frames_analyzed: int = Field(..., ge=1)
     metrics: list[MediaFrameMetrics]
     summary: str
@@ -262,3 +265,15 @@ class MediaScanResponse(BaseModel):
     content_type: str
     fps: float | None = None
     duration_seconds: float | None = None
+    face_detected: bool | None = None
+    face_confidence: float | None = Field(default=None, ge=0, le=100)
+    fake_confidence: float | None = Field(default=None, ge=0, le=100)
+    real_confidence: float | None = Field(default=None, ge=0, le=100)
+    ai_image_model_available: bool | None = None
+    ai_image_verdict: Literal[
+        "likely_ai_generated", "likely_real", "inconclusive"
+    ] | None = None
+    ai_probability: float | None = Field(default=None, ge=0, le=100)
+    real_image_probability: float | None = Field(default=None, ge=0, le=100)
+    ai_image_analysis_method: Literal["imager_1_tiny_resnet50"] | None = None
+    ai_image_summary: str | None = None

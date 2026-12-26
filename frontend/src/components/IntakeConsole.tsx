@@ -1369,8 +1369,9 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               <div className="mt-5 rounded-xl border border-amber-400/30 bg-slate-950/75 p-4">
                 <div className="flex items-center gap-2 border-b border-slate-800 pb-3 text-xs font-semibold text-amber-200">
                   <Info className="h-4 w-4" />
-                  Forensic Screening Complete · Inconclusive
+                  Media Analysis Complete
                 </div>
+
                 <dl className="mt-3 grid grid-cols-2 gap-2 font-[var(--font-mono)] text-[11px]">
                   <div className="rounded-lg bg-slate-900/80 p-2.5">
                     <dt className="text-slate-400">Media Type</dt>
@@ -1391,14 +1392,72 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     </div>
                   )}
                 </dl>
+
+                {mediaResult.media_type === "image" && (
+                  <>
+                    <div className="mt-4 rounded-lg border border-cyan-400/20 bg-slate-900/70 p-3">
+                      <h3 className="text-xs font-semibold text-cyan-200">Face Deepfake Assessment ? EfficientNet-B2</h3>
+                      <p className="mt-2 text-sm text-slate-200">
+                        {mediaResult.deepfake_model_available
+                          ? mediaResult.verdict === "likely_fake"
+                            ? "Likely manipulated face"
+                            : mediaResult.verdict === "likely_real"
+                              ? "Likely authentic face"
+                              : "Inconclusive"
+                          : "Model unavailable"}
+                      </p>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        Face detected: {mediaResult.face_detected == null ? "Unknown" : mediaResult.face_detected ? "Yes" : "No"}
+                        {mediaResult.face_confidence != null && ` ? Face confidence: ${mediaResult.face_confidence.toFixed(1)}%`}
+                      </p>
+                      {mediaResult.fake_confidence != null && mediaResult.real_confidence != null && (
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          Fake: {mediaResult.fake_confidence.toFixed(1)}% ? Real: {mediaResult.real_confidence.toFixed(1)}%
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mt-3 rounded-lg border border-violet-400/20 bg-slate-900/70 p-3">
+                      <h3 className="text-xs font-semibold text-violet-200">AI-Generated Image Assessment ? Imager-1-Tiny</h3>
+                      <p className="mt-2 text-sm text-slate-200">
+                        {!mediaResult.ai_image_model_available
+                          ? "Model unavailable"
+                          : mediaResult.ai_image_verdict === "likely_ai_generated"
+                            ? "Likely AI-generated"
+                            : mediaResult.ai_image_verdict === "likely_real"
+                              ? "Likely real"
+                              : "Inconclusive"}
+                      </p>
+                      {mediaResult.ai_probability != null && mediaResult.real_image_probability != null && (
+                        <p className="mt-1 text-[11px] text-slate-400">
+                          AI probability: {mediaResult.ai_probability.toFixed(1)}% ? Real probability: {mediaResult.real_image_probability.toFixed(1)}%
+                        </p>
+                      )}
+                      {mediaResult.ai_image_summary && (
+                        <p className="mt-2 text-xs leading-relaxed text-slate-300">{mediaResult.ai_image_summary}</p>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {mediaResult.media_type === "video" && (
+                  <div className="mt-4 rounded-lg border border-amber-400/25 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-100">
+                    Video analysis currently uses OpenCV forensic screening only. A trained video deepfake classifier and temporal analysis are not configured.
+                  </div>
+                )}
+
                 <p className="mt-3 text-xs leading-relaxed text-slate-300">
                   {mediaResult.summary}
                 </p>
+
                 <div className="mt-3 rounded-lg border border-amber-400/25 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-100">
-                  No trained deepfake classifier is configured. OpenCV screening measures basic image and video characteristics; it cannot determine whether media is genuine or AI-generated.
+                  Model predictions are estimates, not proof of authenticity or manipulation. The face deepfake and whole-image AI assessments use separate models and should be interpreted independently.
                 </div>
+
                 <p className="mt-2 font-[var(--font-mono)] text-[10px] text-slate-500">
-                  Method: {mediaResult.analysis_method} · Model available: No
+                  Method: {mediaResult.analysis_method}
+                  {" ? Face model: "}{mediaResult.deepfake_model_available ? "Available" : "Unavailable"}
+                  {mediaResult.media_type === "image" && ` ? AI image model: ${mediaResult.ai_image_model_available ? "Available" : "Unavailable"}`}
                 </p>
               </div>
             )}

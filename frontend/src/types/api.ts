@@ -201,9 +201,11 @@ export interface MediaFrameMetrics {
 export interface MediaScanResponse {
   media_type: "image" | "video";
   status: "screened";
-  verdict: "inconclusive";
+  verdict: "likely_fake" | "likely_real" | "inconclusive";
   deepfake_model_available: boolean;
-  analysis_method: "opencv_forensic_screening";
+  analysis_method:
+    | "opencv_forensic_screening"
+    | "efficientnet_b2_face_classifier";
   frames_analyzed: number;
   metrics: MediaFrameMetrics[];
   summary: string;
@@ -212,4 +214,14 @@ export interface MediaScanResponse {
   content_type: string;
   fps: number | null;
   duration_seconds: number | null;
+  face_detected?: boolean | null;
+  face_confidence?: number | null;
+  fake_confidence?: number | null;
+  real_confidence?: number | null;
+  ai_image_model_available?: boolean | null;
+  ai_image_verdict?: "likely_ai_generated" | "likely_real" | "inconclusive" | null;
+  ai_probability?: number | null;
+  real_image_probability?: number | null;
+  ai_image_analysis_method?: "imager_1_tiny_resnet50" | null;
+  ai_image_summary?: string | null;
 }

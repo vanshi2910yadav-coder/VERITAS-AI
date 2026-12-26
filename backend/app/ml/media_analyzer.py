@@ -8,6 +8,11 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from PIL import Image
+
+from app.ml.deepfake_detector import classify_image
+from app.ml.ai_image_detector import classify_ai_image
+
 
 MAX_VIDEO_SAMPLES = 12
 
@@ -58,7 +63,37 @@ def analyze_image_bytes(content: bytes) -> dict:
     if image is None:
         raise ValueError("Image could not be decoded.")
 
-    return _result("image", [_frame_metrics(image)])
+    result = _result("image", [_frame_metrics(image)])
+
+    # Specialist face-deepfake analysis.
+    face_prediction = classify_image(image)
+
+    # Independent whole-image AI-generation analysis.
+    image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+    whole_image = Image.fromarray(image_rgb)
+    ai_prediction = classify_ai_image(whole_image)
+
+    result.update({
+        # Existing face-deepfake response fields.
+        "verdict": face_prediction["verdict"],
+        "deepfake_model_available": face_prediction["model_available"],
+        "analysis_method": face_prediction["analysis_method"],
+        "summary": face_prediction["summary"],
+        "face_detected": face_prediction.get("face_detected"),
+        "face_confidence": face_prediction.get("face_confidence"),
+        "fake_confidence": face_prediction.get("fake_confidence"),
+        "real_confidence": face_prediction.get("real_confidence"),
+
+        # Separate whole-image AI-generation response fields.
+        "ai_image_model_available": ai_prediction["model_available"],
+        "ai_image_verdict": ai_prediction["verdict"],
+        "ai_probability": ai_prediction.get("ai_probability"),
+        "real_image_probability": ai_prediction.get("real_probability"),
+        "ai_image_analysis_method": ai_prediction["analysis_method"],
+        "ai_image_summary": ai_prediction["summary"],
+    })
+
+    return result
 
 
 def analyze_video_bytes(content: bytes, extension: str = ".mp4") -> dict:
