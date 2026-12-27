@@ -63,7 +63,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#040814] text-slate-100">
+    <div className="min-h-screen bg-canvas text-ink">
       <Navbar
         health={health}
         healthLoading={healthLoading}
@@ -71,6 +71,7 @@ export function App() {
         onRefreshHealth={() => void loadHealth()}
       />
 
+      <div className="min-w-0 lg:ml-[258px]">
       <main>
         <HeroSection
           health={health}
@@ -89,6 +90,7 @@ export function App() {
       </main>
 
       <Footer />
+      </div>
     </div>
   );
 }

@@ -59,9 +59,9 @@ function SummaryCard({
   description: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#0b1426] p-5">
+    <div className="rounded-2xl border border-white/10 bg-surface p-5">
       <p className="text-sm text-slate-400">{label}</p>
-      <p className="mt-3 text-3xl font-bold text-white">{value}</p>
+      <p className="mt-3 text-3xl font-bold text-ink">{value}</p>
       <p className="mt-2 text-xs text-slate-500">{description}</p>
     </div>
   );
@@ -138,7 +138,7 @@ export function ScanDashboard() {
   return (
     <section
       id="scan-dashboard"
-      className="relative overflow-hidden border-y border-white/5 bg-[#060d1b] px-5 py-20 sm:px-8"
+      className="relative overflow-hidden border-y border-white/5 bg-surface px-5 py-20 sm:px-8"
     >
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -146,7 +146,7 @@ export function ScanDashboard() {
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyan-400">
               Security overview
             </p>
-            <h2 className="mt-3 text-3xl font-bold text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">
               Scan Dashboard
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
@@ -223,10 +223,10 @@ export function ScanDashboard() {
           />
         </div>
 
-        <div className="mt-12 overflow-hidden rounded-2xl border border-white/10 bg-[#0b1426]">
+        <div className="mt-12 overflow-hidden rounded-2xl border border-white/10 bg-surface">
           <div className="flex flex-col justify-between gap-2 border-b border-white/10 px-6 py-5 sm:flex-row sm:items-center">
             <div>
-              <h3 className="text-lg font-semibold text-white">
+              <h3 className="text-lg font-semibold text-ink">
                 Recent scan history
               </h3>
               <p className="mt-1 text-xs text-slate-500">

@@ -2,12 +2,12 @@ import { ShieldCheck } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#030610] py-12">
+    <footer className="border-t border-slate-800/80 bg-surface py-12">
       <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div>
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-5 w-5 text-cyan-300" />
-            <span className="font-[var(--font-display)] text-base font-bold text-white">
+            <span className="font-[var(--font-display)] text-base font-bold text-ink">
               VERITAS <span className="text-cyan-400">AI</span>
             </span>
           </div>

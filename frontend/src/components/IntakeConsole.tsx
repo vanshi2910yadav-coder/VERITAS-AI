@@ -366,7 +366,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
             Live Verification Console
           </span>
 
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
+          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-ink sm:text-4xl">
             URL, Email & Media Verification Workspace
           </h2>
 
@@ -396,7 +396,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </div>
 
                   <div>
-                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-ink">
                       ML Phishing URL Scanner
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
@@ -430,7 +430,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       }}
                       placeholder="https://example.com/auth/verify"
                       aria-invalid={Boolean(urlError)}
-                      className="w-full rounded-xl border border-slate-700/90 bg-slate-950/80 px-4 py-3 font-[var(--font-mono)] text-sm text-white placeholder-slate-500 transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
+                      className="w-full rounded-xl border border-slate-700/90 bg-slate-950/80 px-4 py-3 font-[var(--font-mono)] text-sm text-ink placeholder-slate-500 transition focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/20"
                     />
 
                     <button
@@ -463,7 +463,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                         setUrlError(null);
                         setUrlResult(null);
                       }}
-                      className="inline-flex cursor-pointer items-center gap-1 text-slate-300 hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1 text-slate-300 hover:text-ink"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>Clear</span>
@@ -546,7 +546,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       <dt className="text-slate-400">
                         Model Confidence (This URL)
                       </dt>
-                      <dd className="mt-0.5 text-sm font-semibold text-white">
+                      <dd className="mt-0.5 text-sm font-semibold text-ink">
                         {(urlResult.model_confidence * 100).toFixed(1)}%{" "}
                         <span className="text-[11px] font-normal text-slate-300">
                           ({urlResult.predicted_label})
@@ -566,7 +566,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                           (ROC-AUC{" "}
                           {urlResult.model_test_metrics.roc_auc != null
                             ? urlResult.model_test_metrics.roc_auc.toFixed(3)
-                            : "â€”"}
+                            : "—"}
                           )
                         </span>
                       </dd>
@@ -630,7 +630,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </div>
 
                   <p className="mt-2.5 truncate font-[var(--font-mono)] text-[10px] text-slate-400">
-                    {urlResult.model_version} Â· SHA-256{" "}
+                    {urlResult.model_version} · SHA-256{" "}
                     {urlResult.parsed.url_sha256}
                   </p>
                 </div>
@@ -654,7 +654,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </div>
 
                   <div>
-                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-ink">
                       File Upload Interface
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
@@ -707,14 +707,14 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </p>
 
                   <p className="mt-1 text-xs text-slate-400">
-                    PNG, JPG, WEBP, MP4, WAV, PDF, JSON, EML Â· Real SHA-256 hashing
+                    PNG, JPG, WEBP, MP4, WAV, PDF, JSON, EML · Real SHA-256 hashing
                   </p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-white"
+                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-cyan-400/50 hover:text-ink"
                     >
                       Choose File
                     </button>
@@ -746,7 +746,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                             fileInputRef.current.value = "";
                           }
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-ink"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Reset</span>
@@ -787,7 +787,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <div className="rounded-lg bg-slate-900/80 p-2">
                       <dt className="text-slate-400">Filename & Size</dt>
                       <dd className="mt-0.5 truncate text-cyan-200">
-                        {fileResult.metadata.filename} Â·{" "}
+                        {fileResult.metadata.filename} ·{" "}
                         {formatBytes(fileResult.metadata.byte_size)}
                       </dd>
                     </div>
@@ -985,7 +985,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   </div>
 
                   <div>
-                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                    <h3 className="font-[var(--font-display)] text-lg font-semibold text-ink">
                       Email Phishing Scanner
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
@@ -1028,7 +1028,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="button"
                       onClick={() => emailInputRef.current?.click()}
-                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 hover:text-white"
+                      className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-amber-400/50 hover:text-ink"
                     >
                       Choose Email
                     </button>
@@ -1036,7 +1036,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="submit"
                       disabled={!selectedEmail || emailLoading}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2 text-xs font-semibold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {emailLoading ? (
                         <>
@@ -1060,7 +1060,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                             emailInputRef.current.value = "";
                           }
                         }}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-ink"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>Reset</span>
@@ -1288,7 +1288,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   <ShieldAlert className="h-5 w-5 text-violet-300" />
                 </div>
                 <div>
-                  <h3 className="font-[var(--font-display)] text-lg font-semibold text-white">
+                  <h3 className="font-[var(--font-display)] text-lg font-semibold text-ink">
                     Image & Video Screening
                   </h3>
                   <p className="font-[var(--font-mono)] text-xs text-slate-400">
@@ -1324,7 +1324,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                   <button
                     type="button"
                     onClick={() => mediaInputRef.current?.click()}
-                    className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-violet-400/50 hover:text-white"
+                    className="cursor-pointer rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-violet-400/50 hover:text-ink"
                   >
                     Choose Media
                   </button>
@@ -1349,7 +1349,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                         setMediaError(null);
                         if (mediaInputRef.current) mediaInputRef.current.value = "";
                       }}
-                      className="rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-white"
+                      className="rounded-lg px-2.5 py-2 text-xs text-slate-300 hover:text-ink"
                     >
                       Reset
                     </button>

@@ -31,7 +31,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
           <span className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-cyan-300">
             AI Authenticity Detection
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
+          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-ink sm:text-4xl">
             From Raw Pixels & Links to Explainable Evidence
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -43,7 +43,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
 
           <div className="mt-7 grid gap-4 sm:grid-cols-2">
             <div className="glass-card rounded-xl p-4">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-ink">
                 <Eye className="h-4 w-4 text-cyan-300" />
                 <span>OpenCV Signal Extraction</span>
               </div>
@@ -52,7 +52,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
               </p>
             </div>
             <div className="glass-card rounded-xl p-4">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-ink">
                 <Cpu className="h-4 w-4 text-purple-300" />
                 <span>Scikit-learn Classification</span>
               </div>
@@ -76,7 +76,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
               <div className="flex items-center gap-2.5">
                 <Layers className="h-5 w-5 text-purple-300" />
                 <div>
-                  <h3 className="font-[var(--font-display)] text-base font-semibold text-white">
+                  <h3 className="font-[var(--font-display)] text-base font-semibold text-ink">
                     Modular Verification Pipeline
                   </h3>
                   <p className="font-[var(--font-mono)] text-[11px] text-slate-400">

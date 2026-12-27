@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { Menu, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
+import { Menu, RefreshCw, ShieldCheck, X, LayoutDashboard, ScanLine, History, Fingerprint, Layers, Workflow } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 import type { HealthResponse } from "../types/api";
 
 interface NavbarProps {
@@ -10,144 +10,77 @@ interface NavbarProps {
   onRefreshHealth: () => void;
 }
 
-const NAV_LINKS = [
-  { label: "Scanner", href: "#scanner" },
-  { label: "Capabilities", href: "#features" },
-  { label: "AI Authenticity", href: "#authenticity" },
-  { label: "How It Works", href: "#how-it-works" },
+const LINKS = [
+  { label: "Dashboard", href: "#scan-dashboard", icon: LayoutDashboard },
+  { label: "Scan", href: "#scanner", icon: ScanLine },
+  { label: "History", href: "#scan-dashboard", icon: History },
+  { label: "Capabilities", href: "#features", icon: Layers },
+  { label: "AI Authenticity", href: "#authenticity", icon: Fingerprint },
+  { label: "How It Works", href: "#how-it-works", icon: Workflow },
 ];
 
-export function Navbar({
-  health,
-  healthLoading,
-  healthError,
-  onRefreshHealth,
-}: NavbarProps) {
+export function Navbar({ health, healthLoading, healthError, onRefreshHealth }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const statusTone = healthLoading
-    ? "border-slate-600/60 bg-slate-800/70 text-slate-300"
-    : health?.status === "ok"
-      ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-300"
-      : health?.status === "degraded"
-        ? "border-amber-400/35 bg-amber-500/10 text-amber-300"
-        : "border-rose-400/35 bg-rose-500/10 text-rose-300";
-
-  const dotColor = healthLoading
-    ? "bg-slate-400"
-    : health?.status === "ok"
-      ? "bg-emerald-400"
-      : health?.status === "degraded"
-        ? "bg-amber-400"
-        : "bg-rose-400";
-
-  const statusLabel = healthLoading
-    ? "Checking API..."
-    : health?.status === "ok"
-      ? "API Online"
-      : health?.status === "degraded"
-        ? "API Degraded"
-        : healthError
-          ? "API Offline"
-          : "API Unknown";
+  const online = health?.status === "ok";
+  const status = healthLoading ? "Checking API" : online ? "System operational" : healthError ? "API offline" : "API unknown";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-[#040814]/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <a
-          href="#top"
-          className="group flex items-center gap-3 focus:outline-none"
-        >
-          <span className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/30 bg-gradient-to-br from-purple-600/30 via-indigo-600/20 to-cyan-500/30 shadow-lg shadow-cyan-500/10">
-            <ShieldCheck className="h-5 w-5 text-cyan-300 transition-transform duration-200 group-hover:scale-110" />
+    <>
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-[258px] flex-col bg-side px-5 py-7 text-[#f5f3ff] shadow-xl lg:flex">
+        <a href="#top" className="mb-12 flex items-center gap-3 px-2">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-200 text-[#2e1065]">
+            <ShieldCheck size={25} />
           </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-[var(--font-display)] text-base font-bold tracking-tight text-white sm:text-lg">
-                VERITAS <span className="text-cyan-400">AI</span>
-              </span>
-              <span className="hidden rounded-full border border-purple-400/30 bg-purple-500/10 px-2 py-0.5 font-[var(--font-mono)] text-[10px] uppercase tracking-wider text-purple-300 sm:inline-block">
-                {health?.ml.pipeline_ready ? "Stage 2 ML" : "Stage 1"}
-              </span>
-            </div>
-            <p className="text-[11px] tracking-wide text-slate-400">
-              Verify Before You Trust.
-            </p>
-          </div>
+          <span>
+            <span className="block text-lg font-bold tracking-wide">VERITAS AI</span>
+            <span className="text-[10px] tracking-[.18em] text-[#c4b5fd]">DIGITAL TRUST PLATFORM</span>
+          </span>
         </a>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-          {NAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-slate-300 transition-colors hover:text-cyan-300"
-            >
-              {item.label}
+        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#c4b5fd]">Workspace</p>
+        <nav className="flex flex-col gap-2">
+          {LINKS.map(({ label, href, icon: Icon }, index) => (
+            <a key={label} href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition hover:bg-white/10 hover:text-white ${index === 0 ? "bg-violet-200 font-semibold text-[#2e1065] hover:bg-violet-200 hover:text-[#2e1065]" : "text-[#ede9fe]"}`}>
+              <Icon size={18} strokeWidth={1.8} /> {label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onRefreshHealth}
-            title="Refresh live GET /api/health status"
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition hover:brightness-110 cursor-pointer ${statusTone}`}
-          >
-            <span className={`h-2 w-2 rounded-full ${dotColor}`} />
-            <span>{statusLabel}</span>
-            <RefreshCw
-              className={`h-3 w-3 opacity-80 ${healthLoading ? "animate-spin" : ""}`}
-            />
-          </button>
-
-          <a
-            href="#scanner"
-            className="hidden rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-purple-600/20 transition hover:brightness-110 sm:inline-flex"
-          >
-            Verify Target
-          </a>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-700/80 bg-slate-900/70 p-2 text-slate-300 transition hover:border-cyan-400/40 hover:text-white md:hidden cursor-pointer"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        <div className="mt-auto rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="mb-2 flex items-center gap-2 text-xs font-semibold">
+            <span className={`h-2 w-2 rounded-full ${online ? "bg-emerald-400" : healthLoading ? "bg-amber-300" : "bg-rose-400"}`} />
+            {status}
+          </div>
+          <p className="mb-3 text-[11px] leading-relaxed text-[#ddd6fe]">Verify before you trust. Your digital security workspace.</p>
+          <button onClick={onRefreshHealth} className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs hover:bg-white/10">
+            <RefreshCw size={13} className={healthLoading ? "animate-spin" : ""} /> Refresh connection
           </button>
         </div>
-      </div>
+        <ThemeToggle className="mt-3 border-white/15 text-[#ede9fe]" />
+        <p className="mt-5 px-2 text-[10px] text-[#c4b5fd]">VERITAS AI · STAGE {health?.ml.pipeline_ready ? "2" : "1"}</p>
+      </aside>
 
+      <header className="sticky top-0 z-50 flex items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur lg:hidden">
+        <a href="#top" className="flex items-center gap-2 font-bold text-ink">
+          <ShieldCheck size={25} /> VERITAS AI
+        </a>
+        <ThemeToggle className="ml-auto mr-2 border-line text-ink" />
+        <button onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation" className="rounded-lg border border-line p-2 text-ink">
+          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
+        </button>
+      </header>
       {mobileOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="border-t border-slate-800/80 bg-[#060b1b] px-4 py-4 md:hidden"
-        >
-          <div className="flex flex-col gap-3">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800/70 hover:text-cyan-300"
-              >
-                {item.label}
-              </a>
-            ))}
-            <a
-              href="#scanner"
-              onClick={() => setMobileOpen(false)}
-              className="mt-1 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-sm font-semibold text-white"
-            >
-              Open Scanner Intake
+        <nav className="fixed inset-x-0 top-[57px] z-50 flex flex-col gap-1 border-b border-line bg-canvas p-4 shadow-lg lg:hidden">
+          {LINKS.map(({ label, href, icon: Icon }) => (
+            <a key={label} href={href} onClick={() => setMobileOpen(false)} className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-ink hover:bg-tint">
+              <Icon size={18} /> {label}
             </a>
-          </div>
-        </motion.div>
+          ))}
+          <button onClick={onRefreshHealth} className="flex items-center gap-2 px-3 py-3 text-left text-sm text-ink">
+            <RefreshCw size={16} /> {status}
+          </button>
+        </nav>
       )}
-    </header>
+    </>
   );
 }

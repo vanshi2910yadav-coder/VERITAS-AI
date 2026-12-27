@@ -38,7 +38,7 @@ export function HowItWorksSection() {
           <span className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-cyan-300">
             Architecture Flow
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
+          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-ink sm:text-4xl">
             How VERITAS AI Works
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -60,7 +60,7 @@ export function HowItWorksSection() {
               <span className="inline-flex rounded-lg border border-cyan-400/30 bg-cyan-500/10 px-2.5 py-1 font-[var(--font-mono)] text-xs font-semibold text-cyan-300">
                 STEP {item.step}
               </span>
-              <h3 className="mt-4 font-[var(--font-display)] text-lg font-semibold text-white">
+              <h3 className="mt-4 font-[var(--font-display)] text-lg font-semibold text-ink">
                 {item.title}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-300">

@@ -1,9 +1,17 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>VERITAS AI — Verify Before You Trust.</title>
+    <script>
+      (function () {
+        var t;
+        try { t = localStorage.getItem("veritas-theme"); } catch (e) {}
+        if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
     <meta
       name="description"
       content="VERITAS AI is an AI-powered cybersecurity and digital authenticity detection platform built to inspect suspicious links, digital media, and synthetic payloads."
@@ -15,7 +23,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#040814] text-slate-100 antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

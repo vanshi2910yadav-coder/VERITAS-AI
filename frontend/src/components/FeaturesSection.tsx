@@ -47,7 +47,7 @@ export function FeaturesSection() {
           <span className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-purple-300">
             Core Capabilities
           </span>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-white sm:text-4xl">
+          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-bold text-ink sm:text-4xl">
             Built for Verifiable Digital Defense
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
@@ -75,7 +75,7 @@ export function FeaturesSection() {
                   >
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-5 font-[var(--font-display)] text-lg font-semibold text-white">
+                  <h3 className="mt-5 font-[var(--font-display)] text-lg font-semibold text-ink">
                     {feature.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
