@@ -20,17 +20,17 @@ const FEATURES = [
   },
   {
     icon: ScanSearch,
-    title: "Synthetic Media & Deepfake Pipeline",
+    title: "Image & Video Forensic Screening",
     description:
-      "Modular OpenCV and Scikit-learn architecture designed to inspect spatial artifacts, frequency anomalies, and manipulated image/video frames.",
+      "Screens images and videos using OpenCV-based forensic analysis. Trained deepfake and AI-image classifiers are available locally but disabled in production.",
     accent: "text-indigo-300 border-indigo-400/30 bg-indigo-500/10",
-    badge: "Stage 2 ML Pipeline",
+    badge: "OpenCV Screening Active",
   },
   {
     icon: Database,
-    title: "SQLite Audit & Incident Trail",
+    title: "PostgreSQL Audit & Incident Trail",
     description:
-      "Persists every validated intake record with parameterized SQLite queries in WAL mode so analysts can trace hashes and timestamps reliably.",
+      "Persists validated scan and intake records in PostgreSQL so analysts can trace scan IDs, hashes, risk levels, and timestamps.",
     accent: "text-emerald-300 border-emerald-400/30 bg-emerald-500/10",
     badge: "Active in Stage 1",
   },

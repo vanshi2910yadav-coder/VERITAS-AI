@@ -13,7 +13,7 @@ export function Footer() {
           </div>
           <p className="mt-1.5 text-xs text-slate-400">
             Verify Before You Trust. · React, Vite, Tailwind CSS, FastAPI,
-            SQLite, Scikit-learn & OpenCV.
+            PostgreSQL, Scikit-learn & OpenCV.
           </p>
         </div>
 

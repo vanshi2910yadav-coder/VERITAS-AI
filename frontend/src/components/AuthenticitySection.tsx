@@ -10,9 +10,9 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
   const activeChecks = [
     { label: "FastAPI Schema & MIME Validation", active: true },
     { label: "SHA-256 Cryptographic Fingerprinting", active: true },
-    { label: "SQLite WAL Audit Persistence", active: Boolean(health?.database.connected ?? true) },
+    { label: "PostgreSQL Audit Persistence", active: Boolean(health?.database.connected ?? true) },
     { label: "Scikit-learn Phishing URL Classifier", active: Boolean(health?.ml.pipeline_ready) },
-    { label: "OpenCV Frame & Edge Forensics", active: false },
+    { label: "OpenCV Image & Video Screening", active: true },
   ];
 
   return (
@@ -48,8 +48,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
                 <span>OpenCV Signal Extraction</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                Dedicated `backend/app/ml` layer ready for frequency-domain
-                inspection, compression trace checks, and frame sampling.
+                OpenCV-based image and video screening with frame sampling and forensic metrics. Trained deepfake inference is currently disabled in production.
               </p>
             </div>
             <div className="glass-card rounded-xl p-4">

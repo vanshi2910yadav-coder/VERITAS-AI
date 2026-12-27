@@ -17,13 +17,13 @@ const STEPS = [
     step: "03",
     title: "Persist Audit Record",
     description:
-      "Every validated intake receives a UUID and timestamp stored safely in SQLite via parameterized queries inside backend/app/database.",
+      "Every validated intake receives a UUID and timestamp stored safely in PostgreSQL through the backend database layer.",
   },
   {
     step: "04",
     title: "ML Threat & Authenticity Scoring",
     description:
-      "Once the Stage 1 foundation is verified, Stage 2 connects Scikit-learn and OpenCV analyzers inside backend/app/ml to produce real verdicts.",
+      "The active URL phishing model scores suspicious links, while OpenCV screens image and video files. Trained media classifiers remain disabled in production.",
   },
 ];
 

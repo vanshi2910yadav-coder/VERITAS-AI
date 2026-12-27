@@ -55,7 +55,7 @@ export function HeroSection({
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
             Inspect suspicious URLs, cryptographic file signatures, and synthetic
             media payloads from a unified cybersecurity operations workspace backed
-            by FastAPI, SQLite, Scikit-learn, and OpenCV.
+            by FastAPI, PostgreSQL, Scikit-learn, and OpenCV.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
