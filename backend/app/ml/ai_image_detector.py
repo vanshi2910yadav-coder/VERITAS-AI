@@ -1,5 +1,6 @@
-﻿"""Imager-1-Tiny whole-image AI-generation detector."""
+"""Imager-1-Tiny whole-image AI-generation detector."""
 
+import os
 from pathlib import Path
 from threading import Lock
 
@@ -74,6 +75,16 @@ def _load_runtime():
 
 def classify_ai_image(image_rgb):
     """Classify a complete RGB PIL image with conservative reporting."""
+    if os.getenv("VERITAS_ENABLE_DEEPFAKE_MODEL", "").strip().lower() not in {"1", "true", "yes"}:
+        return {
+            "model_available": False,
+            "verdict": "inconclusive",
+            "ai_probability": None,
+            "real_probability": None,
+            "analysis_method": "opencv_forensic_screening",
+            "summary": "Trained AI-image inference is temporarily disabled. OpenCV forensic screening remains active.",
+        }
+
     try:
         runtime = _load_runtime()
 
