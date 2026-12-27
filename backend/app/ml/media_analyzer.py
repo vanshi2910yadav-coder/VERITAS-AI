@@ -17,6 +17,9 @@ from app.ml.ai_image_detector import classify_ai_image
 MAX_VIDEO_SAMPLES = 12
 
 
+from app.ml.hosted_ai_detector import detect_ai_image
+
+
 def _frame_metrics(frame: np.ndarray) -> dict:
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
@@ -108,6 +111,10 @@ def analyze_image_bytes(content: bytes) -> dict:
 
     if not face_prediction["model_available"]:
         result["face_detected"] = _has_face(image)
+
+    hosted = detect_ai_image(content)
+    if hosted:
+        result.update(hosted)
 
     return result
 

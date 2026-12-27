@@ -275,6 +275,6 @@ class MediaScanResponse(BaseModel):
     ] | None = None
     ai_probability: float | None = Field(default=None, ge=0, le=100)
     real_image_probability: float | None = Field(default=None, ge=0, le=100)
-    ai_image_analysis_method: Literal["imager_1_tiny_resnet50", "opencv_forensic_screening"] | None = None
+    ai_image_analysis_method: Literal["imager_1_tiny_resnet50", "opencv_forensic_screening", "sightengine_genai"] | None = None
     ai_image_summary: str | None = None
 

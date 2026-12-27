@@ -82,7 +82,7 @@ class TestFileScanPersistence(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls) -> None:
-        cls._proc.terminate()
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(cls._proc.pid)], capture_output=True) if os.name == "nt" else cls._proc.terminate()
 
         try:
             cls._proc.wait(timeout=5)

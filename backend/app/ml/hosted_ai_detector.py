@@ -1,0 +1,53 @@
+"""AI-generated image check through Sightengine. Off unless keys are set."""
+import json
+import os
+import urllib.request
+import uuid
+from datetime import date
+
+_usage = {"day": None, "count": 0}
+
+
+def _unavailable(summary):
+    return {"ai_image_model_available": False, "ai_image_verdict": "inconclusive",
+            "ai_probability": None, "real_image_probability": None,
+            "ai_image_analysis_method": "sightengine_genai", "ai_image_summary": summary}
+
+
+def detect_ai_image(content):
+    user = os.getenv("SIGHTENGINE_API_USER")
+    secret = os.getenv("SIGHTENGINE_API_SECRET")
+    if not user or not secret:
+        return None
+
+    if _usage["day"] != date.today():
+        _usage.update(day=date.today(), count=0)
+    if _usage["count"] >= int(os.getenv("VERITAS_AI_DAILY_LIMIT", "13")):
+        return _unavailable("Today's AI detection limit has been reached.")
+    _usage["count"] += 1
+
+    boundary = uuid.uuid4().hex
+    body = b""
+    for name, value in (("models", "genai"), ("api_user", user), ("api_secret", secret)):
+        body += (f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"'
+                 f'\r\n\r\n{value}\r\n').encode()
+    body += (f'--{boundary}\r\nContent-Disposition: form-data; name="media"; filename="image"'
+             '\r\nContent-Type: application/octet-stream\r\n\r\n').encode()
+    body += content + f"\r\n--{boundary}--\r\n".encode()
+
+    try:
+        request = urllib.request.Request(
+            "https://api.sightengine.com/1.0/check.json", data=body,
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+        with urllib.request.urlopen(request, timeout=20) as response:
+            score = float(json.load(response)["type"]["ai_generated"])
+    except Exception:
+        return _unavailable("The AI detection service could not be reached.")
+
+    verdict = ("likely_ai_generated" if score >= 0.8
+               else "likely_real" if score <= 0.2 else "inconclusive")
+    return {"ai_image_model_available": True, "ai_image_verdict": verdict,
+            "ai_probability": round(score * 100, 2),
+            "real_image_probability": round((1 - score) * 100, 2),
+            "ai_image_analysis_method": "sightengine_genai",
+            "ai_image_summary": "Estimate from Sightengine. It can be wrong and is not proof of origin."}

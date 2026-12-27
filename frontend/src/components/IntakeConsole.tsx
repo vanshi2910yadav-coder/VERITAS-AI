@@ -1329,7 +1329,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
 
             <form onSubmit={handleMediaSubmit} className="mt-6 space-y-4">
               <div className="rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-5 text-center">
-                <input
+                <p className="mb-2 text-xs text-muted">When AI detection is on, images are sent to Sightengine, a third-party service. Do not upload private photos.</p>
+                  <input
                   ref={mediaInputRef}
                   type="file"
                   accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.webm"
@@ -1444,7 +1445,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     </div>
 
                     <div className="mt-3 rounded-lg border border-violet-400/20 bg-slate-900/70 p-3">
-                      <h3 className="text-xs font-semibold text-violet-200">AI-Generated Image Assessment · Imager-1-Tiny</h3>
+                      <h3 className="text-xs font-semibold text-violet-200">AI-Generated Image Assessment</h3>
                       <p className="mt-2 text-sm text-slate-200">
                         {!mediaResult.ai_image_model_available
                           ? "Model unavailable"
@@ -1456,7 +1457,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       </p>
                       {mediaResult.ai_probability != null && mediaResult.real_image_probability != null && (
                         <p className="mt-1 text-[11px] text-slate-400">
-                          AI probability: {mediaResult.ai_probability.toFixed(1)}% ? Real probability: {mediaResult.real_image_probability.toFixed(1)}%
+                          AI probability: {mediaResult.ai_probability.toFixed(1)}% · Real probability: {mediaResult.real_image_probability.toFixed(1)}%
                         </p>
                       )}
                       {mediaResult.ai_image_summary && (
