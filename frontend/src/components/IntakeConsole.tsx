@@ -1439,7 +1439,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       </p>
                       {mediaResult.fake_confidence != null && mediaResult.real_confidence != null && (
                         <p className="mt-1 text-[11px] text-slate-400">
-                          Fake: {mediaResult.fake_confidence.toFixed(1)}% ? Real: {mediaResult.real_confidence.toFixed(1)}%
+                          Fake: {mediaResult.fake_confidence.toFixed(1)}% · Real: {mediaResult.real_confidence.toFixed(1)}%
                         </p>
                       )}
                     </div>
