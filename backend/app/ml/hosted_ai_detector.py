@@ -15,8 +15,8 @@ def _unavailable(summary):
 
 
 def detect_ai_image(content):
-    user = os.getenv("SIGHTENGINE_API_USER")
-    secret = os.getenv("SIGHTENGINE_API_SECRET")
+    user = os.getenv("SIGHTENGINE_API_USER", "").strip().strip("\"'")
+    secret = os.getenv("SIGHTENGINE_API_SECRET", "").strip().strip("\"'")
     if not user or not secret:
         return None
 
@@ -41,8 +41,12 @@ def detect_ai_image(content):
             headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
         with urllib.request.urlopen(request, timeout=20) as response:
             score = float(json.load(response)["type"]["ai_generated"])
-    except Exception:
-        return _unavailable("The AI detection service could not be reached.")
+    except Exception as exc:
+        try:
+            reason = json.loads(exc.read())["error"]["message"]
+        except Exception:
+            reason = type(exc).__name__
+        return _unavailable(f"The AI detection service failed: {reason}")
 
     verdict = ("likely_ai_generated" if score >= 0.8
                else "likely_real" if score <= 0.2 else "inconclusive")
