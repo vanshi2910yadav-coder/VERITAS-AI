@@ -1433,7 +1433,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                           : "Model unavailable"}
                       </p>
                       <p className="mt-1 text-[11px] text-slate-400">
-                        Face detected: {!mediaResult.deepfake_model_available ? "Not checked" : mediaResult.face_detected == null ? "Unknown" : mediaResult.face_detected ? "Yes" : "No"}
+                        Face detected: {mediaResult.face_detected == null ? "Unknown" : mediaResult.face_detected ? "Yes" : "No"}
                         {mediaResult.face_confidence != null && ` · Face confidence: ${mediaResult.face_confidence.toFixed(1)}%`}
                       </p>
                       {mediaResult.fake_confidence != null && mediaResult.real_confidence != null && (

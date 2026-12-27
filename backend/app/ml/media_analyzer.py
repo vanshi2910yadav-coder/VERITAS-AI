@@ -51,6 +51,19 @@ def _result(media_type: str, metrics: list[dict], **extra) -> dict:
     }
 
 
+def _has_face(image) -> bool:
+    """Lightweight face presence check. This is not deepfake detection."""
+    scale = min(1.0, 1280 / max(image.shape[:2]))
+    small = cv2.resize(image, None, fx=scale, fy=scale) if scale < 1 else image
+    gray = cv2.equalizeHist(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
+
+    for name in ("frontalface_default", "frontalface_alt2", "profileface"):
+        cascade = cv2.CascadeClassifier(f"{cv2.data.haarcascades}haarcascade_{name}.xml")
+        if len(cascade.detectMultiScale(gray, 1.1, 5, minSize=(40, 40))):
+            return True
+    return False
+
+
 def analyze_image_bytes(content: bytes) -> dict:
     """Decode an image and report basic forensic measurements."""
 
@@ -92,6 +105,9 @@ def analyze_image_bytes(content: bytes) -> dict:
         "ai_image_analysis_method": ai_prediction["analysis_method"],
         "ai_image_summary": ai_prediction["summary"],
     })
+
+    if not face_prediction["model_available"]:
+        result["face_detected"] = _has_face(image)
 
     return result
 
