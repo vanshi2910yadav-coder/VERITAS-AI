@@ -48,7 +48,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
                 <span>OpenCV Signal Extraction</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                OpenCV-based image and video screening with frame sampling and forensic metrics. Trained deepfake inference is currently disabled in production.
+                OpenCV-based image and video screening with frame sampling and forensic metrics. Image AI and deepfake estimates come from Sightengine; video gets no AI verdict.
               </p>
             </div>
             <div className="glass-card rounded-xl p-4">
@@ -58,7 +58,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
               </div>
               <p className="mt-2 text-xs leading-relaxed text-slate-300">
                 Structured feature vectors for lexical URL phishing signals and
-                interpretable confidence outputs in Stage 2.
+                interpretable confidence outputs.
               </p>
             </div>
           </div>
@@ -106,7 +106,7 @@ export function AuthenticitySection({ health }: AuthenticitySectionProps) {
                   ) : (
                     <span className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-[11px] text-amber-300">
                       <Clock className="h-3.5 w-3.5" />
-                      Stage 2
+                      Unavailable
                     </span>
                   )}
                 </li>

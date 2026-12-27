@@ -422,7 +422,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       ML Phishing URL Scanner
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
-                      POST /api/scan/url
+                      Checks a link for phishing signs
                     </p>
                   </div>
                 </div>
@@ -681,7 +681,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       File Upload Interface
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
-                      POST /api/intake/file
+                      Checks a file's signature and contents
                     </p>
                   </div>
                 </div>
@@ -1013,7 +1013,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                       Email Phishing Scanner
                     </h3>
                     <p className="font-[var(--font-mono)] text-xs text-slate-400">
-                      POST /api/scan/email
+                      Checks a saved email for warning signs
                     </p>
                   </div>
                 </div>
@@ -1318,7 +1318,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     Image & Video Screening
                   </h3>
                   <p className="font-[var(--font-mono)] text-xs text-slate-400">
-                    POST /api/scan/media
+                    Screens images and videos
                   </p>
                 </div>
               </div>

@@ -8,7 +8,7 @@ const FEATURES = [
     description:
       "Canonicalizes incoming links, validates RFC schemes and hostnames, and prepares lexical URL feature extraction for phishing detection.",
     accent: "text-cyan-300 border-cyan-400/30 bg-cyan-500/10",
-    badge: "Active Intake + Stage 2 ML",
+    badge: "Active",
   },
   {
     icon: Fingerprint,
@@ -16,7 +16,7 @@ const FEATURES = [
     description:
       "Streams uploads safely with byte-limit enforcement, inspects magic-byte headers, and computes SHA-256 digests without trusting filenames.",
     accent: "text-purple-300 border-purple-400/30 bg-purple-500/10",
-    badge: "Active in Stage 1",
+    badge: "Active",
   },
   {
     icon: ScanSearch,
@@ -32,7 +32,7 @@ const FEATURES = [
     description:
       "Persists validated scan and intake records in PostgreSQL so analysts can trace scan IDs, hashes, risk levels, and timestamps.",
     accent: "text-emerald-300 border-emerald-400/30 bg-emerald-500/10",
-    badge: "Active in Stage 1",
+    badge: "Active",
   },
 ];
 

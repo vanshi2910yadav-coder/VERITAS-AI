@@ -76,17 +76,17 @@ export function HeroSection({
               <RefreshCw
                 className={`h-4 w-4 text-brand ${healthLoading ? "animate-spin" : ""}`}
               />
-              <span>{healthLoading ? "Checking /api/health..." : "Ping Backend Health"}</span>
+              <span>{healthLoading ? "Checking..." : "Check system status"}</span>
             </button>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-line bg-surface p-3.5">
               <p className="font-[var(--font-mono)] text-[11px] uppercase tracking-wider text-muted">
-                API Endpoint
+                Backend
               </p>
               <p className="mt-1 font-[var(--font-mono)] text-sm font-semibold text-brand">
-                GET /api/health
+                FastAPI
               </p>
             </div>
             <div className="rounded-xl border border-line bg-surface p-3.5">
@@ -99,10 +99,10 @@ export function HeroSection({
             </div>
             <div className="rounded-xl border border-line bg-surface p-3.5">
               <p className="font-[var(--font-mono)] text-[11px] uppercase tracking-wider text-muted">
-                Active Phase
+                URL Model
               </p>
               <p className="mt-1 text-sm font-semibold text-brand">
-                {health?.ml.pipeline_ready ? "Stage 2 (URL ML Active)" : "Stage 1 Foundation"}
+                {health?.ml.pipeline_ready ? "Active" : "Not loaded"}
               </p>
             </div>
           </div>
@@ -125,7 +125,7 @@ export function HeroSection({
                     Live Backend Telemetry
                   </h2>
                   <p className="font-[var(--font-mono)] text-[11px] text-muted">
-                    Real-time /api/health response
+                    Live system status
                   </p>
                 </div>
               </div>
@@ -202,7 +202,7 @@ export function HeroSection({
                               ? `${(health.ml.url_model.test_accuracy * 100).toFixed(1)}% Test Acc`
                               : "Ready"
                           })`
-                        : "Stage 2 Queued"}
+                        : "Not loaded"}
                     </span>
                   </div>
 

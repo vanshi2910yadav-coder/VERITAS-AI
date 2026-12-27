@@ -57,7 +57,7 @@ export function Navbar({ health, healthLoading, healthError, onRefreshHealth }: 
           </button>
         </div>
         <ThemeToggle className="mt-3 border-white/15 text-[#ede9fe]" />
-        <p className="mt-5 px-2 text-[10px] text-[#c4b5fd]">VERITAS AI · STAGE {health?.ml.pipeline_ready ? "2" : "1"}</p>
+        <p className="mt-5 px-2 text-[10px] text-[#c4b5fd]">VERITAS AI</p>
       </aside>
 
       <header className="sticky top-0 z-50 flex items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur lg:hidden">
