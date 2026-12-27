@@ -1,4 +1,5 @@
-﻿
+import { ScanShield } from "./ScanShield";
+
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -13,6 +14,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import { FileSearch, Image as ImageIcon } from "lucide-react";
 import {
   ApiError,
   scanEmailWithAnalysis,
@@ -152,8 +154,16 @@ function getUrlVerdictColor(verdict: string | null): string {
   return "text-emerald-300";
 }
 
+const TABS = [
+  { id: "url", label: "URL", icon: Globe },
+  { id: "file", label: "File", icon: FileSearch },
+  { id: "email", label: "Email", icon: Mail },
+  { id: "media", label: "Image & video", icon: ImageIcon },
+] as const;
+
 export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
   // URL scanner state
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("url");
   const [urlInput, setUrlInput] = useState("");
   const [urlLoading, setUrlLoading] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
@@ -360,6 +370,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
   }
   return (
     <section id="scanner" className="relative py-20">
+      <ScanShield active={urlLoading || fileLoading || emailLoading || mediaLoading} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 max-w-3xl">
           <span className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-cyan-300">
@@ -379,7 +390,18 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
           </p>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-subtle p-2 sm:grid-cols-4">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
+              className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition ${tab === id ? "bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] text-white" : "text-muted hover:bg-tint hover:text-ink"}`}>
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="mx-auto max-w-3xl">
+          <div hidden={tab !== "url"}>
           {/* URL Scanner Card */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -637,7 +659,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               )}
             </div>
           </motion.div>
-
+          </div>
+          <div hidden={tab !== "file"}>
           {/* File Upload Interface Card */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -968,7 +991,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               )}
             </div>
           </motion.div>
-
+          </div>
+          <div hidden={tab !== "email"}>
           {/* Email Phishing Scanner Card */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -1036,7 +1060,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     <button
                       type="submit"
                       disabled={!selectedEmail || emailLoading}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-amber-600 to-orange-500 px-4 py-2 text-xs font-semibold text-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {emailLoading ? (
                         <>
@@ -1274,6 +1298,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               )}
             </div>
           </motion.div>
+          </div>
+          <div hidden={tab !== "media"}>
           {/* Image and Video Forensic Screening Card */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -1462,6 +1488,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               </div>
             )}
           </motion.div>
+          </div>
         </div>
       </div>
     </section>

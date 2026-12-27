@@ -1,3 +1,4 @@
+import { BackgroundShield } from "./components/ScanShield";
 
 import { useCallback, useEffect, useState } from "react";
 import { AuthenticitySection } from "./components/AuthenticitySection";
@@ -64,6 +65,7 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
+      <BackgroundShield />
       <Navbar
         health={health}
         healthLoading={healthLoading}
