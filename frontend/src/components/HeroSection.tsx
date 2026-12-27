@@ -94,7 +94,7 @@ export function HeroSection({
                 Persistence Layer
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-100">
-                SQLite (WAL Mode)
+                {health?.database.engine === "postgresql" ? "PostgreSQL" : health?.database.engine === "sqlite" ? "SQLite (WAL Mode)" : "Checking database..."}
               </p>
             </div>
             <div className="rounded-xl border border-slate-800/90 bg-slate-900/50 p-3.5">
@@ -244,4 +244,5 @@ export function HeroSection({
     </section>
   );
 }
+
 
