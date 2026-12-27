@@ -39,7 +39,36 @@ def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest().upper()
 
 
+def install_retinaface_weights():
+    destination = Path.home() / ".deepface" / "weights" / "retinaface.pth"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    if destination.is_file() and destination.stat().st_size > 100_000_000:
+        print("RetinaFace weights already installed.")
+        return
+
+    url = (
+        "https://github.com/serengil/deepface_models/"
+        "releases/download/v1.0/retinaface.pth"
+    )
+
+    temporary = destination.with_suffix(".pth.tmp")
+    print("Installing RetinaFace weights during deployment...")
+
+    try:
+        urllib.request.urlretrieve(url, temporary)
+
+        if temporary.stat().st_size < 100_000_000:
+            raise RuntimeError("RetinaFace weights download is incomplete.")
+
+        os.replace(temporary, destination)
+        print("RetinaFace weights installed.")
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def main() -> None:
+    install_retinaface_weights()
     ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
 
     print("Downloading VERITAS AI model release...")
