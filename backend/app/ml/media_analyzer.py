@@ -112,7 +112,7 @@ def analyze_image_bytes(content: bytes) -> dict:
     if not face_prediction["model_available"]:
         result["face_detected"] = _has_face(image)
 
-    hosted = detect_ai_image(content)
+    hosted = detect_ai_image(content, bool(result["face_detected"]))
     if hosted:
         result.update(hosted)
 

@@ -1423,7 +1423,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                 {mediaResult.media_type === "image" && (
                   <>
                     <div className="mt-4 rounded-lg border border-cyan-400/20 bg-slate-900/70 p-3">
-                      <h3 className="text-xs font-semibold text-cyan-200">Face Deepfake Assessment · EfficientNet-B2</h3>
+                      <h3 className="text-xs font-semibold text-cyan-200">Face Deepfake Assessment</h3>
                       <p className="mt-2 text-sm text-slate-200">
                         {mediaResult.deepfake_model_available
                           ? mediaResult.verdict === "likely_fake"

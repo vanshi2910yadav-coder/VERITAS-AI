@@ -256,6 +256,7 @@ class MediaScanResponse(BaseModel):
     analysis_method: Literal[
         "opencv_forensic_screening",
         "efficientnet_b2_face_classifier",
+        "sightengine_deepfake",
     ]
     frames_analyzed: int = Field(..., ge=1)
     metrics: list[MediaFrameMetrics]
