@@ -1422,7 +1422,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                 {mediaResult.media_type === "image" && (
                   <>
                     <div className="mt-4 rounded-lg border border-cyan-400/20 bg-slate-900/70 p-3">
-                      <h3 className="text-xs font-semibold text-cyan-200">Face Deepfake Assessment ? EfficientNet-B2</h3>
+                      <h3 className="text-xs font-semibold text-cyan-200">Face Deepfake Assessment · EfficientNet-B2</h3>
                       <p className="mt-2 text-sm text-slate-200">
                         {mediaResult.deepfake_model_available
                           ? mediaResult.verdict === "likely_fake"
@@ -1433,8 +1433,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                           : "Model unavailable"}
                       </p>
                       <p className="mt-1 text-[11px] text-slate-400">
-                        Face detected: {mediaResult.face_detected == null ? "Unknown" : mediaResult.face_detected ? "Yes" : "No"}
-                        {mediaResult.face_confidence != null && ` ? Face confidence: ${mediaResult.face_confidence.toFixed(1)}%`}
+                        Face detected: {!mediaResult.deepfake_model_available ? "Not checked" : mediaResult.face_detected == null ? "Unknown" : mediaResult.face_detected ? "Yes" : "No"}
+                        {mediaResult.face_confidence != null && ` · Face confidence: ${mediaResult.face_confidence.toFixed(1)}%`}
                       </p>
                       {mediaResult.fake_confidence != null && mediaResult.real_confidence != null && (
                         <p className="mt-1 text-[11px] text-slate-400">
@@ -1444,7 +1444,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                     </div>
 
                     <div className="mt-3 rounded-lg border border-violet-400/20 bg-slate-900/70 p-3">
-                      <h3 className="text-xs font-semibold text-violet-200">AI-Generated Image Assessment ? Imager-1-Tiny</h3>
+                      <h3 className="text-xs font-semibold text-violet-200">AI-Generated Image Assessment · Imager-1-Tiny</h3>
                       <p className="mt-2 text-sm text-slate-200">
                         {!mediaResult.ai_image_model_available
                           ? "Model unavailable"
@@ -1482,8 +1482,8 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
 
                 <p className="mt-2 font-[var(--font-mono)] text-[10px] text-slate-500">
                   Method: {mediaResult.analysis_method}
-                  {" ? Face model: "}{mediaResult.deepfake_model_available ? "Available" : "Unavailable"}
-                  {mediaResult.media_type === "image" && ` ? AI image model: ${mediaResult.ai_image_model_available ? "Available" : "Unavailable"}`}
+                  {" · Face model: "}{mediaResult.deepfake_model_available ? "Available" : "Unavailable"}
+                  {mediaResult.media_type === "image" && ` · AI image model: ${mediaResult.ai_image_model_available ? "Available" : "Unavailable"}`}
                 </p>
               </div>
             )}
