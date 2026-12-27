@@ -71,6 +71,20 @@ def _load_runtime():
 
 def classify_image(image_bgr):
     """Classify a qualifying face in an OpenCV BGR image."""
+    import os
+
+    if os.getenv("VERITAS_ENABLE_DEEPFAKE_MODEL", "").strip().lower() not in {"1", "true", "yes"}:
+        return {
+            "model_available": False,
+            "face_detected": False,
+            "verdict": "inconclusive",
+            "analysis_method": "opencv_forensic_screening",
+            "summary": (
+                "Trained deepfake inference is temporarily disabled for service stability. "
+                "OpenCV forensic screening remains active; no deepfake conclusion was made."
+            ),
+        }
+
     try:
         runtime = _load_runtime()
         detections = runtime["face_detector"].detect_faces(
