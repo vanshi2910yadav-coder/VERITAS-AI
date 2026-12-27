@@ -1,6 +1,6 @@
-
+﻿
 export interface DatabaseHealth {
-  engine: "sqlite";
+  engine: "sqlite" | "postgresql";
   connected: boolean;
   latency_ms: number | null;
   intake_records: number | null;
@@ -225,3 +225,4 @@ export interface MediaScanResponse {
   ai_image_analysis_method?: "imager_1_tiny_resnet50" | null;
   ai_image_summary?: string | null;
 }
+

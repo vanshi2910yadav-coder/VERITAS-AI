@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+﻿import { motion } from "framer-motion";
 import {
   Activity,
   ArrowRight,
@@ -42,7 +42,7 @@ export function HeroSection({
         >
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1.5 text-xs font-medium text-cyan-200">
             <span className="h-2 w-2 rounded-full bg-cyan-400" />
-            <span>VERITAS AI • Digital Authenticity & Cyber Defense</span>
+            <span>VERITAS AI â€¢ Digital Authenticity & Cyber Defense</span>
           </div>
 
           <h1 className="font-[var(--font-display)] text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
@@ -167,21 +167,21 @@ export function HeroSection({
                   <span className="font-[var(--font-mono)] text-xs text-slate-100">
                     {health
                       ? `v${health.version} (${health.uptime_seconds}s uptime)`
-                      : "—"}
+                      : "â€”"}
                   </span>
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/50 px-3.5 py-2.5">
                   <div className="flex items-center gap-2.5 text-xs text-slate-300">
                     <Database className="h-4 w-4 text-cyan-300" />
-                    <span>SQLite Health</span>
+                    <span>Database Health</span>
                   </div>
                   <span className="font-[var(--font-mono)] text-xs text-slate-100">
                     {health?.database.connected
-                      ? `Connected · ${health.database.latency_ms ?? 0} ms · ${health.database.intake_records ?? 0} logs`
+                      ? `Connected Â· ${health.database.latency_ms ?? 0} ms Â· ${health.database.intake_records ?? 0} logs`
                       : health
                         ? "Disconnected"
-                        : "—"}
+                        : "â€”"}
                   </span>
                 </div>
 
@@ -244,3 +244,4 @@ export function HeroSection({
     </section>
   );
 }
+
