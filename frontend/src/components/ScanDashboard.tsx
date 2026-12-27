@@ -37,7 +37,7 @@ function ScanTypeBadge({
   const styles = {
     url: "bg-cyan-400/10 text-cyan-300",
     file: "bg-violet-400/10 text-violet-300",
-    email: "bg-fuchsia-400/10 text-fuchsia-300",
+    email: "bg-violet-400/10 text-violet-300",
   };
 
   return (
@@ -49,23 +49,11 @@ function ScanTypeBadge({
   );
 }
 
-function SummaryCard({
-  label,
-  value,
-  description,
-}: {
-  label: string;
-  value: number;
-  description: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-surface p-5">
-      <p className="text-sm text-slate-400">{label}</p>
-      <p className="mt-3 text-3xl font-bold text-ink">{value}</p>
-      <p className="mt-2 text-xs text-slate-500">{description}</p>
-    </div>
-  );
-}
+const RISKS = [
+  { key: "low", label: "Low", color: "bg-emerald-500" },
+  { key: "medium", label: "Medium", color: "bg-amber-500" },
+  { key: "high", label: "High", color: "bg-rose-500" },
+] as const;
 
 export function ScanDashboard() {
   const [scans, setScans] = useState<RecentScanHistoryItem[]>([]);
@@ -138,7 +126,7 @@ export function ScanDashboard() {
   return (
     <section
       id="scan-dashboard"
-      className="relative overflow-hidden border-y border-white/5 bg-surface px-5 py-20 sm:px-8"
+      className="relative overflow-hidden border-y border-line bg-surface px-5 py-20 sm:px-8"
     >
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -182,49 +170,44 @@ export function ScanDashboard() {
           </div>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryCard
-            label="Recent scans"
-            value={summary.total}
-            description="Scans returned by the latest history request"
-          />
-          <SummaryCard
-            label="URL scans"
-            value={summary.url}
-            description="Recent website risk assessments"
-          />
-          <SummaryCard
-            label="File scans"
-            value={summary.file}
-            description="Recent file signature and threat checks"
-          />
-          <SummaryCard
-            label="Email scans"
-            value={summary.email}
-            description="Recent email phishing assessments"
-          />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="rounded-2xl bg-gradient-to-br from-[#4c1d95] to-[#7c3aed] p-6 text-white">
+            <p className="text-sm text-white">Recent scans</p>
+            <p className="mt-2 text-5xl font-bold tabular-nums">{summary.total}</p>
+            <dl className="mt-6 grid grid-cols-3 gap-2 text-sm">
+              {(["url", "file", "email"] as const).map((type) => (
+                <div key={type} className="rounded-lg bg-white/10 px-3 py-2">
+                  <dt className="capitalize">{type === "url" ? "URL" : type}</dt>
+                  <dd className="text-lg font-semibold tabular-nums">{summary[type]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="glass-card p-6 lg:col-span-2">
+            <h3 className="font-semibold text-ink">Risk levels</h3>
+            <p className="mt-1 text-xs text-muted">Across the latest {summary.total} scans</p>
+            <div className="mt-6 flex h-3 overflow-hidden rounded-full bg-tint" aria-hidden="true">
+              {RISKS.map(({ key, color }) => (
+                <div key={key} className={color} style={{ width: `${summary.total ? (summary[key] / summary.total) * 100 : 0}%` }} />
+              ))}
+            </div>
+            <dl className="mt-6 grid grid-cols-3 gap-4">
+              {RISKS.map(({ key, label, color }) => (
+                <div key={key}>
+                  <dt className="flex items-center gap-2 text-sm text-muted">
+                    <span className={`h-2.5 w-2.5 rounded-full ${color}`} />
+                    {label}
+                  </dt>
+                  <dd className="mt-1 text-3xl font-bold tabular-nums text-ink">{summary[key]}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <SummaryCard
-            label="High risk"
-            value={summary.high}
-            description="Recent scans classified as high risk"
-          />
-          <SummaryCard
-            label="Medium risk"
-            value={summary.medium}
-            description="Recent scans classified as medium risk"
-          />
-          <SummaryCard
-            label="Low risk"
-            value={summary.low}
-            description="Recent scans classified as low risk"
-          />
-        </div>
-
-        <div className="mt-12 overflow-hidden rounded-2xl border border-white/10 bg-surface">
-          <div className="flex flex-col justify-between gap-2 border-b border-white/10 px-6 py-5 sm:flex-row sm:items-center">
+        <div className="glass-card mt-4 overflow-hidden">
+          <div className="flex flex-col justify-between gap-2 border-b border-line px-6 py-5 sm:flex-row sm:items-center">
             <div>
               <h3 className="text-lg font-semibold text-ink">
                 Recent scan history
@@ -256,7 +239,7 @@ export function ScanDashboard() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left">
-                <thead className="bg-white/[0.03] text-xs uppercase tracking-wider text-slate-500">
+                <thead className="bg-subtle text-xs uppercase tracking-wider text-slate-500">
                   <tr>
                     <th className="px-6 py-4 font-semibold">Scan target</th>
                     <th className="px-6 py-4 font-semibold">Type</th>
@@ -265,11 +248,11 @@ export function ScanDashboard() {
                     <th className="px-6 py-4 font-semibold">Date</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5">
+                <tbody className="divide-y divide-line">
                   {scans.map((scan) => (
                     <tr
                       key={scan.scan_id}
-                      className="transition hover:bg-white/[0.025]"
+                      className="transition hover:bg-subtle"
                     >
                       <td className="max-w-[280px] px-6 py-4">
                         <p className="truncate text-sm font-medium text-slate-200">
