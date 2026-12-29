@@ -10,6 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.auth import install_auth
 from app.config import get_settings
 from app.database.sqlite import init_database
 from app.routes.health import router as health_router
@@ -35,12 +36,13 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    install_auth(application)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"],
+        allow_headers=["Content-Type", "Accept", "Authorization"],
     )
 
     @application.exception_handler(RequestValidationError)

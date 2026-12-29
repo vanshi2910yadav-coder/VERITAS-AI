@@ -157,6 +157,7 @@ def analyze_video_bytes(content: bytes, extension: str = ".mp4") -> dict:
             indices = range(MAX_VIDEO_SAMPLES)
 
         metrics = []
+        frames = []
 
         for index in indices:
             if frame_count > 0:
@@ -170,6 +171,7 @@ def analyze_video_bytes(content: bytes, extension: str = ".mp4") -> dict:
                 continue
 
             metrics.append(_frame_metrics(frame))
+            frames.append(cv2.imencode(".jpg", frame)[1].tobytes())
 
         if not metrics:
             raise ValueError("No readable video frames were found.")
@@ -180,12 +182,30 @@ def analyze_video_bytes(content: bytes, extension: str = ".mp4") -> dict:
             else None
         )
 
-        return _result(
+        result = _result(
             "video",
             metrics,
             fps=round(fps, 2) if fps > 0 else None,
             duration_seconds=duration,
         )
+        picks = sorted({0, len(frames) // 2, len(frames) - 1})
+        checks = [c for c in (detect_ai_image(frames[i]) for i in picks) if c]
+        scores = [c["ai_probability"] for c in checks if c["ai_probability"] is not None]
+        if scores:
+            score = sum(scores) / len(scores)
+            result.update({
+                "ai_image_model_available": True,
+                "ai_image_verdict": "likely_ai_generated" if score >= 80
+                    else "likely_real" if score <= 20 else "inconclusive",
+                "ai_probability": round(score, 2),
+                "real_image_probability": round(100 - score, 2),
+                "ai_image_analysis_method": "sightengine_genai",
+                "ai_image_summary": f"Experimental: average of {len(scores)} sampled frames. "
+                                    "Motion and audio are not checked.",
+            })
+        elif checks:
+            result.update(checks[0])
+        return result
 
     finally:
         if capture is not None:
