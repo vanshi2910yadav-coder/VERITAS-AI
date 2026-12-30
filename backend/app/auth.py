@@ -25,6 +25,50 @@ def _setup(db):
     db.execute("CREATE TABLE IF NOT EXISTS veritas_scan_owners (scan_id TEXT PRIMARY KEY, user_id TEXT)")
 
 
+def _setup_account(db):
+    db.execute("CREATE TABLE IF NOT EXISTS veritas_profiles (user_id TEXT PRIMARY KEY, name TEXT, phone TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS veritas_library (id TEXT PRIMARY KEY, user_id TEXT, kind TEXT, "
+               "label TEXT, result TEXT, created_at TEXT)")
+
+
+def _save_profile(db, user_id, data):
+    _setup_account(db)
+    name, phone = (str(data.get(k) or "").strip() for k in ("name", "phone"))
+    db.execute("INSERT INTO veritas_profiles VALUES (?, ?, ?) ON CONFLICT (user_id) "
+               "DO UPDATE SET name = excluded.name, phone = excluded.phone", (user_id, name[:60], phone[:20]))
+
+
+async def _me(request, user_id, library):
+    data = await request.json() if request.method == "POST" else None
+    with _db() as db:
+        _setup(db)
+        _setup_account(db)
+        if library:
+            rows = db.execute("SELECT id, kind, label, result, created_at FROM veritas_library "
+                              "WHERE user_id = ? ORDER BY created_at DESC LIMIT 100", (user_id,)).fetchall()
+            return JSONResponse([dict(row) for row in rows])
+        if isinstance(data, dict):
+            _save_profile(db, user_id, data)
+            db.commit()
+        row = db.execute("SELECT u.email, p.name, p.phone FROM veritas_users u LEFT JOIN veritas_profiles p "
+                         "ON p.user_id = u.id WHERE u.id = ?", (user_id,)).fetchone()
+    return JSONResponse({"email": row["email"], "name": row["name"] or "", "phone": row["phone"] or ""})
+
+
+def _remember(db, user_id, path, data):
+    _setup_account(db)
+    parsed, meta = data.get("parsed") or {}, data.get("metadata") or {}
+    label = (data.get("filename") or parsed.get("canonical_url") or parsed.get("normalized_url")
+             or meta.get("original_filename") or meta.get("filename") or meta.get("canonical_url") or "Scan")
+    kind = data.get("media_type") or path.rsplit("/", 1)[-1]
+    threat = data.get("threat_analysis") or {}
+    result = (data.get("ai_image_verdict") if data.get("ai_image_model_available") else None) \
+        or data.get("risk_level") or threat.get("risk_level") or data.get("verdict") or "checked"
+    db.execute("INSERT INTO veritas_library VALUES (?, ?, ?, ?, ?, ?)",
+               (uuid.uuid4().hex, user_id, str(kind), str(label)[:300], str(result),
+                time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
+
+
 def _hash(password, salt):
     return hashlib.pbkdf2_hmac("sha256", password.encode(), bytes.fromhex(salt), 600_000).hex()
 
@@ -64,6 +108,7 @@ async def _account(request, key, register):
                 return _error(409, "That email is already registered.")
             user_id, salt = uuid.uuid4().hex, secrets.token_hex(16)
             db.execute("INSERT INTO veritas_users VALUES (?, ?, ?)", (user_id, email, f"{salt}:{_hash(password, salt)}"))
+            _save_profile(db, user_id, data)
         else:
             salt, stored = row["password_hash"].split(":") if row else ("00", "")
             if not hmac.compare_digest(stored, _hash(password, salt)):
@@ -86,6 +131,11 @@ def install_auth(app):
             return await call_next(request)
         if path in ("/api/auth/register", "/api/auth/login") and request.method == "POST":
             return await _account(request, key, path.endswith("register"))
+        if path in ("/api/auth/me", "/api/auth/library"):
+            user_id = _user(key, request.headers.get("authorization", ""))
+            if not user_id:
+                return _error(401, "Please log in.")
+            return await _me(request, user_id, path.endswith("library"))
         if not path.startswith(("/api/scan", "/api/intake")):
             return await call_next(request)
 
@@ -112,6 +162,8 @@ def install_auth(app):
                     if isinstance(data, dict) and data.get(field):
                         db.execute("INSERT INTO veritas_scan_owners VALUES (?, ?) ON CONFLICT (scan_id) DO NOTHING",
                                    (str(data[field]), user_id))
+                if request.method == "POST" and isinstance(data, dict):
+                    _remember(db, user_id, path, data)
                 db.commit()
         headers = {k: v for k, v in response.headers.items() if k.lower() != "content-length"}
         return Response(raw, status_code=response.status_code, headers=headers)

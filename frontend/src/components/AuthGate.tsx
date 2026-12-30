@@ -1,10 +1,12 @@
+import { ShieldCheck } from "lucide-react";
+import { ThemeToggle } from "./ThemeToggle";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 const API = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "").trim().replace(/\/+$/, "");
 const KEY = "veritas-token";
 const nativeFetch = window.fetch.bind(window);
 
-function logout() {
+export function logout() {
   localStorage.removeItem(KEY);
   window.location.reload();
 }
@@ -23,6 +25,7 @@ window.fetch = async (input, init = {}) => {
 export function AuthGate({ children }: { children: ReactNode }) {
   const [state, setState] = useState<"loading" | "login" | "open">("loading");
   const [register, setRegister] = useState(false);
+  const [welcome, setWelcome] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -65,12 +68,34 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return (
       <>
         {children}
-        {localStorage.getItem(KEY) && (
-          <button onClick={logout} className="glass-card fixed bottom-4 right-4 z-50 cursor-pointer px-4 py-2 text-sm text-ink">
-            Log out
-          </button>
-        )}
       </>
+    );
+
+  const start = (signUp: boolean) => {
+    setRegister(signUp);
+    setError("");
+    setWelcome(false);
+  };
+
+  if (state === "login" && welcome)
+    return (
+      <main className="cyber-grid flex min-h-screen flex-col items-center justify-center px-4 text-center">
+        <span className="flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#4c1d95] to-[#7c3aed] text-white shadow-2xl">
+          <ShieldCheck size={52} />
+        </span>
+        <h1 className="mt-8 text-5xl font-bold tracking-tight text-ink sm:text-7xl">VERITAS AI</h1>
+        <p className="mt-4 text-xl font-semibold text-brand">Verify Before You Trust.</p>
+        <p className="mt-3 max-w-md text-muted">Check links, emails, files and images for warning signs.</p>
+        <div className="mt-10 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
+          <button type="button" onClick={() => start(true)} className="flex-1 cursor-pointer rounded-xl bg-gradient-to-r from-[#6d28d9] to-[#7c3aed] py-3 font-semibold text-white">
+            Create account
+          </button>
+          <button type="button" onClick={() => start(false)} className="flex-1 cursor-pointer rounded-xl border border-line bg-surface py-3 font-semibold text-ink">
+            Log in
+          </button>
+        </div>
+        <ThemeToggle className="mt-8 border-line text-ink" />
+      </main>
     );
 
   const field = "w-full rounded-lg border border-line bg-subtle px-3 py-2.5 text-ink";
@@ -80,8 +105,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <p className="text-muted">Waking the server, this can take a minute…</p>
       ) : (
         <form onSubmit={submit} className="glass-card w-full max-w-sm space-y-4 p-6">
+          <button type="button" onClick={() => setWelcome(true)} className="cursor-pointer text-sm text-muted">← Back</button>
           <h1 className="text-2xl font-bold text-ink">VERITAS AI</h1>
           <p className="text-sm text-muted">{register ? "Create your account" : "Log in to continue"}</p>
+          {register && <input name="name" maxLength={60} placeholder="What's your name? (optional)" autoComplete="name" className={field} />}
           <input name="email" type="email" required placeholder="Email" autoComplete="email" className={field} />
           <input name="password" type="password" required minLength={8} placeholder="Password (8+ characters)"
             autoComplete={register ? "new-password" : "current-password"} className={field} />

@@ -1,3 +1,4 @@
+import { AccountButton } from "./AccountButton";
 import { useState } from "react";
 import { Menu, RefreshCw, ShieldCheck, X, LayoutDashboard, ScanLine, History, Fingerprint, Layers, Workflow } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
@@ -37,6 +38,7 @@ export function Navbar({ health, healthLoading, healthError, onRefreshHealth }: 
           </span>
         </a>
 
+        <AccountButton className="mb-5 text-[#f5f3ff] border-white/15" />
         <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-[#c4b5fd]">Workspace</p>
         <nav className="flex flex-col gap-2">
           {LINKS.map(({ label, href, icon: Icon }, index) => (
@@ -61,6 +63,7 @@ export function Navbar({ health, healthLoading, healthError, onRefreshHealth }: 
       </aside>
 
       <header className="sticky top-0 z-50 flex items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur lg:hidden">
+        <AccountButton compact className="mr-2 border-line text-ink" />
         <a href="#top" className="flex items-center gap-2 font-bold text-ink">
           <ShieldCheck size={25} /> VERITAS AI
         </a>
