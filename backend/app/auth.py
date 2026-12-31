@@ -14,6 +14,7 @@ from app.config import get_settings
 from app.database.sqlite import get_connection
 
 _failures = {}
+_scans = {}
 
 
 def _db():
@@ -131,6 +132,26 @@ def install_auth(app):
             return await call_next(request)
         if path in ("/api/auth/register", "/api/auth/login") and request.method == "POST":
             return await _account(request, key, path.endswith("register"))
+        if path == "/api/auth/delete" and request.method == "POST":
+            user_id = _user(key, request.headers.get("authorization", ""))
+            if not user_id:
+                return _error(401, "Please log in.")
+            try:
+                password = str((await request.json())["password"])[:128]
+            except Exception:
+                return _error(422, "Enter your password.")
+            with _db() as db:
+                _setup(db)
+                _setup_account(db)
+                row = db.execute("SELECT password_hash FROM veritas_users WHERE id = ?", (user_id,)).fetchone()
+                salt, stored = row["password_hash"].split(":") if row else ("00", "")
+                if not hmac.compare_digest(stored, _hash(password, salt)):
+                    return _error(403, "Wrong password.")
+                for table in ("veritas_library", "veritas_profiles", "veritas_scan_owners"):
+                    db.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
+                db.execute("DELETE FROM veritas_users WHERE id = ?", (user_id,))
+                db.commit()
+            return JSONResponse({"deleted": True})
         if path in ("/api/auth/me", "/api/auth/library"):
             user_id = _user(key, request.headers.get("authorization", ""))
             if not user_id:
@@ -142,6 +163,11 @@ def install_auth(app):
         user_id = _user(key, request.headers.get("authorization", ""))
         if not user_id:
             return _error(401, "Please log in.")
+        if request.method == "POST":
+            recent = [t for t in _scans.get(user_id, []) if time.time() - t < 600]
+            if len(recent) >= 30:
+                return _error(429, "Too many scans. Please wait a few minutes.")
+            _scans[user_id] = recent + [time.time()]
         listing = path in ("/api/scans/history", "/api/scans/recent")
         if listing:
             request.scope["query_string"] = b"limit=50"

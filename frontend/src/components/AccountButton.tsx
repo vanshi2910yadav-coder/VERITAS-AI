@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { logout } from "./AuthGate";
+import { useLang } from "../lib/i18n";
 
 const API = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "").trim().replace(/\/+$/, "");
 type Profile = { email: string; name: string; phone: string };
@@ -10,6 +11,7 @@ const TABS = ["all", "url", "file", "email", "image", "video"];
 const field = "w-full rounded-lg border border-line bg-subtle px-3 py-2 text-ink";
 
 export function AccountButton({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+  const { t, lang, setLang } = useLang();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
@@ -46,6 +48,18 @@ export function AccountButton({ className = "", compact = false }: { className?:
     setNote(r.ok ? "Saved" : "Could not save");
   }
 
+  async function remove() {
+    const password = window.prompt(t("Enter your password to permanently delete your account"));
+    if (!password) return;
+    const r = await fetch(`${API}/api/auth/delete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (r.ok) logout();
+    else setNote("Could not delete the account. Check your password.");
+  }
+
   const shown = items.filter((i) => tab === "all" || i.kind === tab);
   const listed = new Set(items.map((i) => i.label));
   const earlier = old.filter((o) => !listed.has(o.target_label));
@@ -77,7 +91,7 @@ export function AccountButton({ className = "", compact = false }: { className?:
         <div role="dialog" aria-modal="true" aria-label="My account" className="fixed inset-0 z-[70] flex justify-start bg-black/50">
           <div className="h-full w-full max-w-md overflow-y-auto bg-surface p-5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold text-ink">My account</h2>
+              <h2 className="text-xl font-bold text-ink">{t("My account")}</h2>
               <button type="button" onClick={() => setOpen(false)} className="cursor-pointer text-muted">Close</button>
             </div>
             <form onSubmit={save} className="mt-4 space-y-2">
@@ -87,7 +101,15 @@ export function AccountButton({ className = "", compact = false }: { className?:
               <button className="cursor-pointer rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white">Save</button>
               <span role="status" className="ml-3 text-sm text-muted">{note}</span>
             </form>
-            <h3 className="mt-6 font-semibold text-ink">Library</h3>
+            <label className="mt-4 block text-sm text-ink">
+              {t("Language")}
+              <select value={lang} onChange={(e) => setLang(e.target.value)} className={field}>
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="mr">मराठी</option>
+              </select>
+            </label>
+            <h3 className="mt-6 font-semibold text-ink">{t("Library")}</h3>
             <p className="text-xs text-muted">Names and results of your scans. Uploaded files are not stored here.</p>
             <div className="mt-2 flex flex-wrap gap-1">
               {TABS.map((t) => (
@@ -107,7 +129,8 @@ export function AccountButton({ className = "", compact = false }: { className?:
                 <ul>{earlier.map((o) => row(o.scan_id, o.scan_type, o.target_label, o.risk_level, o.created_at))}</ul>
               </>
             )}
-            <button type="button" onClick={logout} className="mt-6 w-full cursor-pointer rounded-lg border border-line py-2 text-sm text-ink">Log out</button>
+            <button type="button" onClick={logout} className="mt-6 w-full cursor-pointer rounded-lg border border-line py-2 text-sm text-ink">{t("Log out")}</button>
+            <button type="button" onClick={remove} className="mt-2 w-full cursor-pointer py-2 text-sm text-rose-500">{t("Delete account")}</button>
           </div>
         </div>,
         document.body,

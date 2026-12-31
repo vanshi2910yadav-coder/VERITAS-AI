@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import jsQR from "jsqr";
+import { useLang } from "../lib/i18n";
 
 const RULES: [string, RegExp][] = [
   ["Asks for an OTP, PIN, CVV or password", /\b(otp|pin|cvv|password)\b/i],
@@ -56,6 +57,7 @@ function checkUpi(text: string): string[] {
 }
 
 export function FraudCheck() {
+  const { t } = useLang();
   const [message, setMessage] = useState("");
   const [site, setSite] = useState("");
   const [result, setResult] = useState<{ title: string; lines: string[] } | null>(null);
@@ -93,36 +95,36 @@ export function FraudCheck() {
 
   return (
     <section id="fraud-check" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <h2 className="text-3xl font-bold text-ink">Fraud Check</h2>
-      <p className="mt-2 text-sm text-muted">Runs in your browser. Finds common warning signs, not proof of fraud or safety.</p>
+      <h2 className="text-3xl font-bold text-ink">{t("Fraud Check")}</h2>
+      <p className="mt-2 text-sm text-muted">{t("Runs in your browser. Finds common warning signs, not proof of fraud or safety.")}</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className="glass-card space-y-3 p-5">
-          <h3 className="font-semibold text-ink">Scam message or call</h3>
+          <h3 className="font-semibold text-ink">{t("Scam message or call")}</h3>
           <textarea rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Paste the message, job offer, or what the caller said" className={field} />
-          <button type="button" onClick={checkMessage} disabled={!message.trim()} className={button}>Check message</button>
+          <button type="button" onClick={checkMessage} disabled={!message.trim()} className={button}>{t("Check message")}</button>
         </div>
         <div className="glass-card space-y-3 p-5">
-          <h3 className="font-semibold text-ink">Lookalike website</h3>
+          <h3 className="font-semibold text-ink">{t("Lookalike website")}</h3>
           <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="sbi-kyc-update.com" className={field} />
           <button type="button" disabled={!site.trim()} className={button}
             onClick={() => { const lines = checkSite(site); setResult({ title: lines.length ? "Warning signs found" : "No lookalike signs found", lines }); }}>
-            Check website
+            {t("Check website")}
           </button>
         </div>
         <div className="glass-card space-y-3 p-5">
-          <h3 className="font-semibold text-ink">Payment QR code</h3>
-          <p className="text-sm text-muted">Upload a QR image to see who gets paid before you pay.</p>
+          <h3 className="font-semibold text-ink">{t("Payment QR code")}</h3>
+          <p className="text-sm text-muted">{t("Upload a QR image to see who gets paid before you pay.")}</p>
           <input type="file" accept="image/*" onChange={readQr} className="w-full text-sm text-muted" />
         </div>
       </div>
       {result && (
         <div role="status" className="glass-card mt-4 p-5">
-          <h3 className="font-semibold text-ink">{result.title}</h3>
-          <ul className="mt-2 list-disc break-all pl-5 text-sm text-muted">{result.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+          <h3 className="font-semibold text-ink">{t(result.title)}</h3>
+          <ul className="mt-2 list-disc break-all pl-5 text-sm text-muted">{result.lines.map((l) => <li key={l}>{t(l)}</li>)}</ul>
         </div>
       )}
       <p className="mt-4 rounded-xl border border-line bg-tint p-4 text-sm text-ink">
-        <strong>Lost money?</strong> Call <a href="tel:1930" className="font-bold text-brand">1930</a> immediately, tell your bank, and report at{" "}
+        <strong>{t("Lost money?")}</strong> {t("Call this number now, tell your bank, and report online:")} <a href="tel:1930" className="font-bold text-brand">1930</a>{" "}
         <a href="https://cybercrime.gov.in" target="_blank" rel="noreferrer" className="text-brand underline">cybercrime.gov.in</a>.
       </p>
     </section>
