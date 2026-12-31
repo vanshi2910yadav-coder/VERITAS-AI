@@ -1,3 +1,4 @@
+import { TrustTools } from "./components/TrustTools";
 import { FraudCheck } from "./components/FraudCheck";
 import { BackgroundShield } from "./components/ScanShield";
 
@@ -87,6 +88,7 @@ export function App() {
         <ScanDashboard />
 
         <FraudCheck />
+        <TrustTools />
         <IntakeConsole onIntakeRecorded={() => void loadHealth()} />
         <FeaturesSection />
         <AuthenticitySection health={health} />

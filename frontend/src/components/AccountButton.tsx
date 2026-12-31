@@ -1,3 +1,4 @@
+import { download } from "./TrustTools";
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { logout } from "./AuthGate";
@@ -119,6 +120,14 @@ export function AccountButton({ className = "", compact = false }: { className?:
                 </button>
               ))}
             </div>
+            {shown.length > 0 && (
+              <button type="button" className="mt-2 cursor-pointer text-sm text-brand underline"
+                onClick={() => download("veritas-report.txt", "VERITAS AI scan report\n\n" +
+                  shown.map((i) => `${new Date(i.created_at).toLocaleString()} | ${i.kind} | ${i.label} | ${i.result}`).join("\n") +
+                  "\n\nResults are screening estimates, not proof. If unsure, do not click, pay or share details.\n")}>
+                Download report
+              </button>
+            )}
             <ul className="mt-2">
               {shown.map((i) => row(i.id, i.kind, i.label, i.result, i.created_at))}
               {!shown.length && <li className="py-3 text-sm text-muted">Nothing here yet.</li>}
