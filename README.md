@@ -89,3 +89,9 @@ python -m pytest tests -q
 - Password reset and email verification
 - Rate limiting for scan requests
 - Full video and audio analysis
+
+## SMS spam model
+
+TF-IDF and Logistic Regression, trained with `ml/train_sms.py`. On 1,035 unseen messages: accuracy 98.1%, spam precision 93.7%, recall 90.8%. It is a second opinion next to the rules and misses many newer Indian scams.
+
+Data: SMS Spam Collection by T. Almeida and J. Hidalgo, UCI Machine Learning Repository, https://doi.org/10.24432/C5CC84, licensed under CC BY 4.0.

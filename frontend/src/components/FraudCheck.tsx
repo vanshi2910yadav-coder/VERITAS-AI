@@ -1,3 +1,4 @@
+import { spamScore } from "../lib/spamModel";
 import { useState, type ChangeEvent } from "react";
 import jsQR from "jsqr";
 import { useLang } from "../lib/i18n";
@@ -64,6 +65,7 @@ export function FraudCheck() {
 
   const checkMessage = () => {
     const lines = RULES.filter(([, rule]) => rule.test(message)).map(([label]) => label);
+    if (spamScore(message) >= 0.5) lines.push("A trained spam model also flags this message");
     setResult({
       title: lines.length >= 2 ? "High risk: several warning signs" : lines.length ? "Be careful: one warning sign" : "No known warning signs found",
       lines,
