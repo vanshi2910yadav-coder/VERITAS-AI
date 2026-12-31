@@ -14,6 +14,7 @@ interface NavbarProps {
 const LINKS = [
   { label: "Dashboard", href: "#scan-dashboard", icon: LayoutDashboard },
   { label: "Scan", href: "#scanner", icon: ScanLine },
+  { label: "Fraud Check", href: "#fraud-check", icon: ShieldCheck },
   { label: "History", href: "#scan-dashboard", icon: History },
   { label: "Capabilities", href: "#features", icon: Layers },
   { label: "AI Authenticity", href: "#authenticity", icon: Fingerprint },

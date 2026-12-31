@@ -1,3 +1,4 @@
+import { FraudCheck } from "./components/FraudCheck";
 import { BackgroundShield } from "./components/ScanShield";
 
 import { useCallback, useEffect, useState } from "react";
@@ -85,6 +86,7 @@ export function App() {
 
         <ScanDashboard />
 
+        <FraudCheck />
         <IntakeConsole onIntakeRecorded={() => void loadHealth()} />
         <FeaturesSection />
         <AuthenticitySection health={health} />
