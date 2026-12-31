@@ -16,9 +16,20 @@ A web app that screens links, emails, files and images for signs of phishing or 
 | Image forensics | OpenCV measurements and face presence detection |
 | AI-generated image estimate | Sightengine API |
 | Face deepfake estimate | Sightengine API |
-| Video screening | OpenCV forensics only, with no AI or deepfake verdict |
+| Video screening | OpenCV forensics, plus an experimental Sightengine AI estimate on 3 sampled frames |
 
-Also: scan dashboard and history, light and dark themes.
+## Fraud Check
+
+Runs in the browser using simple rules: scam message warning signs, lookalike website names and payment QR details. It shows the cyber crime helpline 1930. A clean result does not mean something is safe.
+
+## Accounts and interface
+
+- Welcome page with sign up and log in
+- Private scan history for each user
+- My Account: name, optional phone, email and a library of scan names and results (uploaded files are not stored there)
+- Scan dashboard, light and dark themes
+
+Passwords are stored as salted PBKDF2 hashes, and repeated failed logins are temporarily blocked.
 
 ## URL model results
 
@@ -55,7 +66,7 @@ npm install
 npm run dev
 ```
 
-See the `.env.example` files for settings. AI image and deepfake estimates need `SIGHTENGINE_API_USER` and `SIGHTENGINE_API_SECRET`. `VERITAS_AI_DAILY_LIMIT` caps image scans per day (default 6).
+See the `.env.example` files for settings. Set `VERITAS_SECRET_KEY` to a long random value to turn login on; without it the app is open and history is shared. AI image and deepfake estimates need `SIGHTENGINE_API_USER` and `SIGHTENGINE_API_SECRET`. `VERITAS_AI_DAILY_LIMIT` caps image scans per day (default 6).
 
 ## Tests
 
@@ -67,12 +78,14 @@ python -m pytest tests -q
 ## Limitations
 
 - Results are screening estimates, not proof that something is safe, fake or authentic.
-- There is no login yet: **scan history is shared by all visitors.** Do not submit private data.
+- There is no password reset or email verification.
+- History shows your scans among the latest 50 across all users.
+- Video checks do not analyse motion or audio.
 - When AI detection is on, images are sent to Sightengine, a third party.
 - The daily AI limit resets when the server restarts.
 
 ## Roadmap
 
-- Login and private scan history
-- Rate limiting
-- AI-generated video detection
+- Password reset and email verification
+- Rate limiting for scan requests
+- Full video and audio analysis
