@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RULES, checkSite } from "./FraudCheck";
 import { spamScore } from "../lib/spamModel";
 import { useLang } from "../lib/i18n";
@@ -73,7 +73,15 @@ I request that this be looked into.`;
 export function ActionPlan() {
   const { lang, t } = useLang();
   const text = TEXT[lang === "hi" ? "hi" : lang === "mr" ? "mr" : "en"];
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(() => {
+    const shared = new URLSearchParams(window.location.search);
+    return [shared.get("text"), shared.get("url")].filter(Boolean).join(" ").slice(0, 5000);
+  });
+  useEffect(() => {
+    if (!window.location.search) return;
+    const timer = window.setTimeout(() => document.getElementById("action-plan")?.scrollIntoView(), 300);
+    return () => window.clearTimeout(timer);
+  }, []);
   const [stage, setStage] = useState<Stage>("received");
   const [plan, setPlan] = useState<ReturnType<typeof analyse> | null>(null);
   const [draft, setDraft] = useState("");
