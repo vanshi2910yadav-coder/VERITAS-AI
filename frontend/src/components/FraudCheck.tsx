@@ -3,7 +3,7 @@ import { useState, type ChangeEvent } from "react";
 import jsQR from "jsqr";
 import { useLang } from "../lib/i18n";
 
-const RULES: [string, RegExp][] = [
+export const RULES: [string, RegExp][] = [
   ["Asks for an OTP, PIN, CVV or password", /\b(otp|pin|cvv|password)\b/i],
   ["Asks you to pay a fee or deposit first", /(registration|processing|security|training|joining) (fee|charge|deposit|amount)|pay .{0,20}(first|to (claim|receive|confirm))/i],
   ["Prize, lottery or gift claim", /lottery|lucky draw|you (have )?won|prize|kbc|free gift/i],
@@ -25,7 +25,7 @@ const BRANDS: Record<string, string[]> = {
   netflix: ["netflix.com"], irctc: ["irctc.co.in"], uidai: ["uidai.gov.in"], npci: ["npci.org.in"],
 };
 
-function checkSite(value: string): string[] {
+export function checkSite(value: string): string[] {
   let url: URL;
   try {
     url = new URL(value.includes("://") ? value.trim() : `https://${value.trim()}`);
