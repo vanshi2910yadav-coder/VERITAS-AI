@@ -1,3 +1,4 @@
+import { WhyResult } from "./WhyResult";
 import { ScanShield } from "./ScanShield";
 
 import { motion } from "framer-motion";
@@ -504,6 +505,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                 </div>
               )}
 
+              {urlResult && <WhyResult result={urlResult} />}
               {urlResult && (
                 <div
                   className={`mt-5 rounded-xl border bg-slate-950/75 p-4 ${
@@ -789,6 +791,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                 </div>
               )}
 
+              {fileResult && <WhyResult result={fileResult} />}
               {fileResult && (
                 <div className="mt-5 rounded-xl border border-emerald-400/30 bg-slate-950/70 p-4">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
@@ -1104,6 +1107,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
                 </div>
               )}
 
+              {emailResult && <WhyResult result={emailResult} />}
               {emailResult && (
                 <div
                   className={`mt-5 rounded-xl border bg-slate-950/75 p-4 ${getThreatBorder(emailResult.risk_level)}`}
@@ -1392,6 +1396,7 @@ export function IntakeConsole({ onIntakeRecorded }: IntakeConsoleProps) {
               </div>
             )}
 
+            {mediaResult && <WhyResult result={mediaResult} />}
             {mediaResult && (
               <div className="mt-5 rounded-xl border border-amber-400/30 bg-slate-950/75 p-4">
                 <div className="flex items-center gap-2 border-b border-slate-800 pb-3 text-xs font-semibold text-amber-200">
